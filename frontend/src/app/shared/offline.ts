@@ -4,6 +4,7 @@
  * the page loader answer from there; view settings, favourites and plays changed offline wait
  * in a queue until the network is back.
  */
+import { FileLoadError } from './load-error';
 import { computed, Injectable, signal } from '@angular/core';
 import { API_BASE } from '../app.config';
 import { Piece, PieceSummary, PieceType, Setlist } from '../api';
@@ -72,7 +73,9 @@ function jsonResponse(body: unknown): Response {
 export async function loadBytes(url: string): Promise<ArrayBuffer> {
   try {
     const res = await fetch(url, { credentials: 'same-origin', headers: HEADERS });
-    if (!res.ok) throw new Error(`${res.status} ${url}`);
+    if (!res.ok) throw new FileLoadError(res.status);
+    // an expired session can end on the login page instead of the file
+    if ((res.headers.get('content-type') ?? '').includes('text/html')) throw new FileLoadError(res.status, 'login');
     return await res.arrayBuffer();
   } catch (e) {
     const kept = await cachedResponse(url);

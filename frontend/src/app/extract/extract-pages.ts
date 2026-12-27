@@ -15,6 +15,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { FilesService, Piece, PiecesService, Problem, SheetFile } from '../api';
 import { fileUrl } from '../shared/urls';
 import { openPdf, pageRange } from '../viewer/page-source';
+import { describeLoadError } from '../shared/load-error';
 import { allPages, describePages, markUsed, togglePage } from './selection';
 import { loadTileWidth, neighbourPage, pinchStep, saveTileWidth, TILE_WIDTHS, zoomStep } from './zoom';
 
@@ -119,8 +120,10 @@ export class ExtractPages {
         try {
           this.task = await openPdf(fileUrl(p.id, f.id));
           this.doc = await this.task.promise;
-        } catch {
-          this.fail($localize`Die PDF konnte nicht geladen werden`);
+        } catch (e) {
+          console.error(e);
+          const problem = describeLoadError(e, f.size);
+          this.fail(`${problem.message} (${problem.detail})`);
           return;
         }
         // the page tiles appear with the piece – only once the document can render them
@@ -355,7 +358,7 @@ export class ExtractPages {
   }
 
   private fail(message: string): void {
-    this.snack.open(message, 'OK', { duration: 5000 });
+    this.snack.open(message, 'OK', { duration: 10000 });
     this.router.navigate(['/']);
   }
 }

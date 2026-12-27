@@ -44,6 +44,7 @@
     <div class="center message">
       <mat-icon>error_outline</mat-icon>
       <p>{{ message }}</p>
+      @if (errorDetail(); as detail) { <p class="detail">{{ detail }}</p> }
       <button mat-flat-button (click)="edit()" i18n>Stück bearbeiten</button>
       <a mat-button routerLink="/" i18n>Zur Bibliothek</a>
     </div>

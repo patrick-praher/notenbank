@@ -1,6 +1,7 @@
 import {
   Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild,
 } from '@angular/core';
+import { describeLoadError, isMemoryError } from '../shared/load-error';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -120,6 +121,8 @@ export class SheetViewer {
   readonly layout = signal<Layout>({ pagesPerView: 1, fitWidth: false });
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  /** technical detail of the error, to pass on when reporting it */
+  readonly errorDetail = signal<string | null>(null);
   readonly menuVisible = signal(true);
   readonly settingsOpen = signal(false);
   readonly metronomeOpen = signal(false);
@@ -248,6 +251,7 @@ export class SheetViewer {
   private async open(id: string): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.errorDetail.set(null);
     try {
       if (this.pieceViewId) this.store.flush(this.pieceViewId);
       this.pieceViewId = undefined;
@@ -287,7 +291,10 @@ export class SheetViewer {
       this.applyLayout();
     } catch (e) {
       console.error(e);
-      this.error.set($localize`Die Noten konnten nicht geladen werden.`);
+      const bytes = this.piece()?.files.filter((f) => f.mimeType === 'application/pdf').reduce((sum, f) => sum + f.size, 0);
+      const problem = describeLoadError(e, bytes);
+      this.error.set(problem.message);
+      this.errorDetail.set(problem.detail);
     } finally {
       this.loading.set(false);
     }
@@ -329,7 +336,9 @@ export class SheetViewer {
     } catch (e) {
       if (token === this.showToken && !isStale(e)) {
         console.error(e);
-        this.error.set($localize`Seite konnte nicht dargestellt werden.`);
+        const problem = describeLoadError(e);
+        this.error.set(isMemoryError(e) ? problem.message : $localize`Seite konnte nicht dargestellt werden.`);
+        this.errorDetail.set(problem.detail);
       }
       return;
     }
