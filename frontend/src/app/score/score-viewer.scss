@@ -14,5 +14,5 @@
 .speed.on { color: var(--mat-sys-primary); font-weight: 600; }
 .error { color: var(--mat-sys-error); padding: 16px; }
 // the score is engraved on white like paper, also in dark surroundings
-.scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; background: #fff; }
+.scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; background: var(--nb-paper); }
 .score { padding: 8px 0 40vh; }

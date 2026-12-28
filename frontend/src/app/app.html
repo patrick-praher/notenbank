@@ -1,5 +1,5 @@
 <mat-toolbar class="toolbar">
-  <a routerLink="/" class="brand" aria-label="Notenbank"><mat-icon>library_music</mat-icon> <span class="brand-name">Notenbank</span></a>
+  <a routerLink="/" class="brand" aria-label="Notenbank"><img class="logo" src="icons/icon.svg" alt="" width="32" height="32" /> <span class="brand-name">Notenbank</span></a>
   <nav class="nav">
     <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" i18n>Bibliothek</a>
     <a mat-button routerLink="/setlists" routerLinkActive="active">Setlists</a>
@@ -32,6 +32,12 @@
     @for (l of languages; track l.code) {
       <button mat-menu-item role="menuitemradio" [attr.aria-checked]="l.code === language" (click)="setLanguage(l.code)" [lang]="l.code">
         <mat-icon>{{ l.code === language ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> {{ l.name }}
+      </button>
+    }
+    <div class="menu-info" i18n>Darstellung</div>
+    @for (t of themes; track t.code) {
+      <button mat-menu-item role="menuitemradio" [attr.aria-checked]="t.code === theme()" (click)="$event.stopPropagation(); setTheme(t.code)">
+        <mat-icon>{{ t.code === theme() ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> {{ t.label }}
       </button>
     }
     <div class="menu-info" i18n>Bibliothek</div>

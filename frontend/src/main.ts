@@ -1,5 +1,8 @@
 import { loadTranslations } from '@angular/localize';
 import { initLanguage } from './app/shared/language';
+import { initTheme } from './app/shared/theme';
+
+initTheme();
 
 // Translations must be loaded before any module with $localize texts runs, so the app itself is
 // imported only afterwards. German needs nothing: it is the language of the source.

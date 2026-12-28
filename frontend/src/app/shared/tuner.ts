@@ -95,16 +95,16 @@ type State = 'starting' | 'listening' | 'denied' | 'unsupported';
     .gauge { position: relative; width: 100%; max-width: 340px; }
     svg { display: block; width: 100%; }
     .arc { fill: none; stroke: var(--mat-sys-outline-variant); stroke-width: 10; }
-    .zone { fill: none; stroke: #43a047; stroke-width: 10; }
+    .zone { fill: none; stroke: var(--nb-good); stroke-width: 10; }
     .tick { stroke: var(--mat-sys-on-surface-variant); stroke-width: 1.5; }
     .needle { stroke: var(--mat-sys-error); stroke-width: 3; stroke-linecap: round; transition: all 80ms linear; }
-    .in-tune .needle { stroke: #2e7d32; }
+    .in-tune .needle { stroke: var(--nb-good); }
     .idle .needle { stroke: var(--mat-sys-outline); }
     .hub { fill: var(--mat-sys-on-surface); }
     .note { display: flex; flex-direction: column; align-items: center; margin-top: -6px; min-height: 96px; }
     .name { font-size: 48px; font-weight: 700; line-height: 1; }
     .name sub { font-size: 20px; font-weight: 500; }
-    .in-tune .name { color: #2e7d32; }
+    .in-tune .name { color: var(--nb-good); }
     .cents { font: var(--mat-sys-title-medium); }
     .hz, .hint { font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface-variant); }
     .hint { margin-top: 24px; text-align: center; }
@@ -112,7 +112,7 @@ type State = 'starting' | 'listening' | 'denied' | 'unsupported';
     .string { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-weight: 600;
       border: 2px solid var(--mat-sys-outline-variant); color: var(--mat-sys-on-surface-variant); }
     .string.on { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); }
-    .string.in-tune { background: #2e7d32; border-color: #2e7d32; color: white; }
+    .string.in-tune { background: var(--nb-good); border-color: var(--nb-good); color: var(--mat-sys-surface); }
     .options { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; }
     .a4 { display: flex; align-items: center; gap: 2px; }
     .a4-value { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
