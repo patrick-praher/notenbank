@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { mockCatalog } from './catalog';
 import { MARCH, PAGES } from './data';
 
 /** Controls that stick out of the screen to the right; scroll rows that are meant to scroll are left out. */
@@ -25,6 +26,12 @@ test.describe('phone', () => {
     chords: (p) => expect(p.getByText('Über die Wiesen')).toBeVisible(),
     editor: (p) => expect(p.getByLabel('Lied mit Akkorden')).toBeVisible(),
     extract: (p) => expect(p.getByRole('button', { name: 'Seite 3', exact: true })).toBeVisible(),
+    find: async (p) => {
+      await mockCatalog(p);
+      await p.getByLabel('Titel oder Komponist').fill('Abendlied');
+      await p.getByRole('button', { name: 'Suchen' }).click();
+      await expect(p.getByRole('link', { name: 'Auf IMSLP öffnen' })).toBeVisible();
+    },
   };
 
   for (const [name, path] of Object.entries(PAGES)) {

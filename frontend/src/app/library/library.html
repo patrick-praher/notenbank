@@ -13,6 +13,7 @@
 
     <input #fileInput type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
            (change)="onFilesSelected(fileInput)" />
+    <a mat-stroked-button class="find" routerLink="/find" i18n-title title="Freie Noten in Mutopia und IMSLP suchen" i18n-aria-label aria-label="Noten finden"><mat-icon>travel_explore</mat-icon> <span class="label" i18n>Noten finden</span></a>
     <a mat-stroked-button class="paste" routerLink="/chords/new"><mat-icon>queue_music</mat-icon> <ng-container i18n>Akkorde einfügen</ng-container></a>
     <button mat-flat-button class="upload" (click)="fileInput.click()" [disabled]="uploading()">
       <mat-icon>upload_file</mat-icon> <ng-container i18n>Importieren</ng-container>

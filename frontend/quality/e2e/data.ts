@@ -16,4 +16,5 @@ export const PAGES: Record<string, string> = {
   chords: `/pieces/${SONG}/chords`,
   editor: '/chords/new',
   extract: `/pieces/${MARCH}/extract/${MARCH_FILE}`,
+  find: '/find',
 };

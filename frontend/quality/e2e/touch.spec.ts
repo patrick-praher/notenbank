@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { mockCatalog } from './catalog';
 import { PAGES } from './data';
 
 /** NFR-2: every control at least 48 × 48 CSS px (Material's invisible touch areas count). */
@@ -19,6 +20,12 @@ const ready: Record<string, (page: Page) => Promise<void>> = {
   chords: (p) => expect(p.getByText('Über die Wiesen')).toBeVisible(),
   editor: (p) => expect(p.getByLabel('Lied mit Akkorden')).toBeVisible(),
   extract: (p) => expect(p.getByRole('button', { name: 'Seite 3', exact: true })).toBeVisible(),
+  find: async (p) => {
+    await mockCatalog(p);
+    await p.getByLabel('Titel oder Komponist').fill('Abendlied');
+    await p.getByRole('button', { name: 'Suchen' }).click();
+    await expect(p.getByRole('link', { name: 'Auf IMSLP öffnen' })).toBeVisible();
+  },
 };
 
 test.describe('touch targets', () => {
