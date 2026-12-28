@@ -81,6 +81,26 @@ html {
   --nb-stage: #{$nord0}; // the viewer's surroundings
   --nb-stage-bar: #{rgba($nord1, .94)};
   --nb-accent: #{$nord10};
+
+  // colourful Nord (settings > Farben): Aurora accents, Frost-tinted cards, a blue bar
+  &.palette-aurora {
+    @include mat.theme-overrides((
+      primary-container: ld(#cde4ec, #3d5f6e),
+      on-primary-container: ld($nord0, $nord6),
+      secondary: ld(#8a5a2b, $nord13),
+      on-secondary: ld($nord6, $nord0),
+      secondary-container: ld(#f3e3c3, #4b4433),
+      on-secondary-container: ld($nord0, $nord6),
+      tertiary-container: ld(#ead9e7, #5b4a5a),
+      surface-container-low: ld(#e6eef3, #313b47),
+      surface-container: ld(#e1ecf1, #33404c),
+      surface-container-high: ld(#d8e6ed, #3a4756),
+    ));
+    --nb-bar: #{ld(#44648c, #3d5f7f)};
+    --nb-star: #{$nord12};
+    --nb-type-sheet: #{$nord10};
+    --nb-type-chords: #{$nord14};
+  }
 }
 
 .mat-button-toggle { min-width: 48px; }

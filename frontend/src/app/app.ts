@@ -12,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Auth } from './auth/auth';
 import { AppUpdate } from './shared/app-update';
 import { currentLanguage, Language, LANGUAGES, switchLanguage } from './shared/language';
-import { readTheme, saveTheme, Theme } from './shared/theme';
+import { Palette, readPalette, readTheme, savePalette, saveTheme, Theme } from './shared/theme';
 
 @Component({
   selector: 'app-root',
@@ -36,6 +36,11 @@ export class App {
     { code: 'dark', label: $localize`Dunkel`, icon: 'dark_mode' },
   ];
   readonly theme = signal<Theme>(readTheme());
+  readonly palettes: readonly { code: Palette; label: string }[] = [
+    { code: 'nord', label: $localize`Nord – ruhig` },
+    { code: 'aurora', label: $localize`Nord Aurora – bunt` },
+  ];
+  readonly palette = signal<Palette>(readPalette());
 
   constructor() {
     inject(AppUpdate).start();
@@ -61,6 +66,11 @@ export class App {
   setTheme(theme: Theme): void {
     saveTheme(theme);
     this.theme.set(theme);
+  }
+
+  setPalette(palette: Palette): void {
+    savePalette(palette);
+    this.palette.set(palette);
   }
 
   setLanguage(lang: Language): void {

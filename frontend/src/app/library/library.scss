@@ -124,3 +124,9 @@
 /* sharing (#34) */
 .sub.owner { color: var(--mat-sys-primary); }
 .row .title mat-icon.shared { font-size: 18px; width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; color: var(--mat-sys-primary); }
+
+/* colourful Nord: a stripe in the colour of the kind of piece (the variables exist only there) */
+.card, .row, .recent-card { --nb-type: var(--nb-type-sheet); &.chords { --nb-type: var(--nb-type-chords); } }
+.meta { box-shadow: inset 0 4px 0 var(--nb-type, transparent); }
+.row, .recent-card { box-shadow: inset 4px 0 0 var(--nb-type, transparent); }
+.card.chords .thumb mat-icon { color: var(--nb-type, var(--mat-sys-outline)); }
