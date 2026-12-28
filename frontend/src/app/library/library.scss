@@ -18,6 +18,8 @@
   .search-row { flex-wrap: wrap; gap: 8px; }
   .search { flex: 1 1 100%; }
   .paste, .upload { flex: 1 1 0; height: 48px; }
+  .find { flex: 0 0 auto; height: 48px; min-width: 48px; padding: 0 12px;
+    .label { display: none; } mat-icon { margin: 0; } }
   .chips { margin-top: 8px; }
   .filter-row { gap: 4px 8px; margin: 8px 0; }
   .filter-toggle { display: inline-flex; }

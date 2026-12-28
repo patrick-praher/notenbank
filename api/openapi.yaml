@@ -56,6 +56,12 @@ tags:
     description: Saved library searches (smart collections) of a user
   - name: Setlists
     description: Ordered lists of pieces for a gig, rehearsal or service, played one after another
+  - name: Catalog
+    description: |
+      Finding sheet music in open catalogues (#87). Mutopia (public domain or Creative Commons)
+      can be imported directly. IMSLP is searched through its API, but its downloads are behind a
+      bot check, so its works are only linked: the user downloads in the browser and uploads.
+      Only search words are sent, nothing about the user.
   - name: Auth
     description: |
       Login via OpenID Connect (e.g. Synology SSO Server). The backend runs the authorization
@@ -1110,6 +1116,47 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '415': { $ref: '#/components/responses/BadRequest' }
 
+  /catalog/search:
+    get:
+      tags: [Catalog]
+      operationId: searchCatalog
+      summary: Pieces in open catalogues matching the words
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 200 }
+      responses:
+        '200':
+          description: Results per source; a source that did not answer is listed in failedSources
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogSearchResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /catalog/import:
+    post:
+      tags: [Catalog]
+      operationId: importFromCatalog
+      summary: Import a freely licensed piece from a catalogue into the library
+      description: |
+        Downloads the A4 PDF (several parts are joined into one PDF) one at a time and creates a
+        piece with title, composer, source and licence. Only importable entries are accepted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogImportRequest' }
+      responses:
+        '200':
+          description: The created piece, or the existing one if the file is already in the library
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportItem' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/Upstream' }
+
   /facets:
     get:
       tags: [Facets]
@@ -1237,7 +1284,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Upstream:
-      description: An outside service (MusicBrainz) did not answer or is switched off
+      description: An outside service (MusicBrainz, a catalogue) did not answer or is switched off
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -1898,6 +1945,37 @@ components:
       description: Where a suggestion was found
       enum: [PDF_INFO, FILENAME, TEXT_LAYER, CHORDPRO, CHORD_ANALYSIS, MUSICBRAINZ, MUSICXML, OCR]
 
+    CatalogSource:
+      type: string
+      enum: [MUTOPIA, IMSLP]
+    CatalogEntry:
+      type: object
+      required: [source, id, title, url, importable]
+      properties:
+        source: { $ref: '#/components/schemas/CatalogSource' }
+        id: { type: string, description: 'Id within the source (Mutopia: folder of the piece; IMSLP: page title)' }
+        title: { type: string }
+        composer: { type: string }
+        details: { type: string, description: 'Opus, instrumentation, style – whatever the source tells' }
+        licence: { type: string, description: 'Licence of the edition, e.g. Public Domain or Creative Commons Attribution-ShareAlike 3.0' }
+        url: { type: string, description: Page of the piece at the source }
+        importable: { type: boolean, description: 'True when the app may download it (Mutopia); IMSLP is linked only' }
+    CatalogSearchResult:
+      type: object
+      required: [results, failedSources]
+      properties:
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogEntry' }
+        failedSources:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogSource' }
+    CatalogImportRequest:
+      type: object
+      required: [source, id]
+      properties:
+        source: { $ref: '#/components/schemas/CatalogSource' }
+        id: { type: string, minLength: 1, maxLength: 300 }
     MusicBrainzMatch:
       type: object
       required: [recordingId, title, artists, score]

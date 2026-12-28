@@ -1,0 +1,68 @@
+<section class="page">
+  <header class="head">
+    <a mat-button routerLink="/" class="back"><mat-icon>arrow_back</mat-icon> <ng-container i18n>Bibliothek</ng-container></a>
+    <h1 i18n>Noten finden</h1>
+  </header>
+
+  <p class="intro" i18n>
+    Sucht in offenen Notenarchiven. Stücke aus dem <strong>Mutopia Project</strong> sind gemeinfrei oder
+    unter Creative Commons und lassen sich direkt importieren. <strong>IMSLP</strong>-Werke öffnen sich auf IMSLP:
+    Lade dort eine Datei herunter, die in deinem Land gemeinfrei ist, und importiere sie dann in der Bibliothek.
+  </p>
+
+  <form class="search-row" (ngSubmit)="search()">
+    <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label i18n>Titel oder Komponist</mat-label>
+      <input matInput type="search" name="q" [ngModel]="query()" (ngModelChange)="query.set($event)"
+             autocomplete="off" enterkeyhint="search" />
+    </mat-form-field>
+    <button mat-flat-button type="submit" class="go" [disabled]="query().trim().length < 2 || searching()" i18n>Suchen</button>
+  </form>
+
+  @if (searching()) { <mat-progress-bar mode="indeterminate" /> }
+  @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+  @for (name of failed(); track name) {
+    <p class="notice" role="status" i18n>{{ name }} antwortet gerade nicht – Ergebnisse von dort fehlen.</p>
+  }
+
+  @for (g of groups(); track g.source) {
+    <h2>{{ g.name }}</h2>
+    <ul class="results">
+      @for (e of g.entries; track e.id) {
+        @let s = state(e);
+        <li>
+          <a class="text" [href]="e.url" target="_blank" rel="noopener noreferrer">
+            <span class="title">{{ e.title }}</span>
+            <small>
+              @if (e.composer) { {{ e.composer }} }
+              @if (e.composer && e.details) { · }
+              @if (e.details) { {{ e.details }} }
+            </small>
+            @if (e.licence) { <span class="licence"><mat-icon>copyright</mat-icon> {{ e.licence }}</span> }
+          </a>
+          @if (e.importable) {
+            @if (isItem(s)) {
+              <a mat-stroked-button [routerLink]="['/pieces', s.pieceId]" class="done">
+                <mat-icon>check</mat-icon> <ng-container i18n>In der Bibliothek</ng-container>
+              </a>
+            } @else {
+              <button mat-flat-button type="button" (click)="importEntry(e)" [disabled]="s === 'running'">
+                @if (s === 'running') { <mat-spinner diameter="18" /> } @else { <mat-icon>download</mat-icon> }
+                <ng-container i18n>Importieren</ng-container>
+              </button>
+            }
+          } @else {
+            <a mat-stroked-button [href]="e.url" target="_blank" rel="noopener noreferrer">
+              <mat-icon>open_in_new</mat-icon> <ng-container i18n>Auf {{ g.name }} öffnen</ng-container>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  } @empty {
+    @if (searched() && !searching() && !error()) {
+      <p class="notice" role="status" i18n>Nichts gefunden für „{{ searched() }}“.</p>
+    }
+  }
+</section>

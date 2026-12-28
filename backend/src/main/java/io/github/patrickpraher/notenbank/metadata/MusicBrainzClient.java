@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 public class MusicBrainzClient {
 
-    static final String USER_AGENT = "Notenbank/1.0 ( https://github.com/patrick-praher/notenbank )";
+    public static final String USER_AGENT = "Notenbank/1.0 ( https://github.com/patrick-praher/notenbank )";
     private static final Duration CACHE_TIME = Duration.ofHours(24);
     private static final int CACHE_SIZE = 500;
     private static final Pattern YEAR = Pattern.compile("^(\\d{4})");

@@ -127,6 +127,12 @@ Priority: **E** = essential (MVP), **A** = advanced.
 - **FR-3 (E)** Duplicate detection by file hash; warn on similar title+artist.
 - **FR-4 (A)** Make a new piece from selected pages of a PDF (any pages, not only consecutive ones); the pages are copied into a new PDF and the original stays.
 - **FR-5 (A)** Export/backup the whole library (ZIP with files + JSON metadata) and re-import it.
+- **FR-6 (A)** Find music in open catalogues (#87): search Mutopia and IMSLP from the app. Mutopia
+  pieces (public domain or Creative Commons, crawling allowed) are imported on the server one at a
+  time, parts joined into one PDF, with composer, source and licence. IMSLP is only linked: its
+  downloads sit behind a bot check and its public-domain status depends on the country, so the
+  user downloads in the browser. CPDL is behind a Cloudflare check and left out. Commercial tab
+  sites are never fetched (copyright and their terms); own search links follow in #88.
 
 ### 5.2 Metadata
 - **FR-10 (E)** Edit all metadata fields; multi-select bulk edit (e.g. set genre for 20 pieces).
@@ -245,6 +251,7 @@ Priority: **E** = essential (MVP), **A** = advanced.
 | `GET/POST /setlists`, `GET/PUT/DELETE /setlists/{id}`, `POST /setlists/{id}/entries` | setlists (PUT replaces name, date and the ordered entries; append needs no version) |
 | `GET /chords/{name}?tuning=standard` | chord diagram voicings |
 | `GET /jobs/{id}` | async job status |
+| `GET /catalog/search?q=`, `POST /catalog/import` | open catalogues (Mutopia, IMSLP); import for freely licensed Mutopia pieces only |
 
 Transposition logic runs client side for instant feedback (shared, well-tested TypeScript
 module); the server only stores the chosen offset. Chord diagram data can be bundled in
