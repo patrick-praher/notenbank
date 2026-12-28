@@ -6,7 +6,8 @@ test.describe('find music', () => {
   test('from the library, search, import a Mutopia piece and link IMSLP', async ({ page }) => {
     await mockCatalog(page);
     await page.goto(PAGES['library']);
-    await page.getByRole('link', { name: 'Noten finden' }).click();
+    await page.getByRole('button', { name: 'Hinzufügen' }).click();
+    await page.getByRole('menuitem', { name: 'Noten finden' }).click();
     await expect(page).toHaveURL(/\/find$/);
 
     await page.getByLabel('Titel oder Komponist').fill('Abendlied');

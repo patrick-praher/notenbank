@@ -1,53 +1,92 @@
 <section class="library" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)"
          [class.drag-over]="dragOver()">
 
-  <div class="search-row">
-    <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
-      <mat-icon matPrefix>search</mat-icon>
-      <mat-label i18n>Suchen (Titel, Künstler, Komponist, Genre…)</mat-label>
-      <input matInput type="search" [ngModel]="query()" (ngModelChange)="onQuery($event)" autocomplete="off" />
-      @if (query()) {
-        <button matSuffix mat-icon-button i18n-aria-label aria-label="Suche löschen" (click)="onQuery('')"><mat-icon>close</mat-icon></button>
-      }
-    </mat-form-field>
+  <div class="toolbar">
+    <div class="search-row">
+      <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label i18n>Suchen (Titel, Künstler, Komponist, Genre…)</mat-label>
+        <input matInput type="search" [ngModel]="query()" (ngModelChange)="onQuery($event)" autocomplete="off" />
+        @if (query()) {
+          <button matSuffix mat-icon-button i18n-aria-label aria-label="Suche löschen" (click)="onQuery('')"><mat-icon>close</mat-icon></button>
+        }
+      </mat-form-field>
 
-    <input #fileInput type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
-           (change)="onFilesSelected(fileInput)" />
-    <a mat-stroked-button class="find" routerLink="/find" i18n-title title="Freie Noten in Mutopia und IMSLP suchen" i18n-aria-label aria-label="Noten finden"><mat-icon>travel_explore</mat-icon> <span class="label" i18n>Noten finden</span></a>
-    <a mat-stroked-button class="paste" routerLink="/chords/new"><mat-icon>queue_music</mat-icon> <ng-container i18n>Akkorde einfügen</ng-container></a>
-    <button mat-flat-button class="upload" (click)="fileInput.click()" [disabled]="uploading()">
-      <mat-icon>upload_file</mat-icon> <ng-container i18n>Importieren</ng-container>
-    </button>
-  </div>
-
-  <div class="chips" role="toolbar" i18n-aria-label aria-label="Sammlungen">
-    <button mat-stroked-button class="chip" [class.on]="filters().favourite" [attr.aria-pressed]="!!filters().favourite"
-            (click)="toggleFavouriteFilter()"><mat-icon>star</mat-icon> <ng-container i18n>Favoriten</ng-container></button>
-    <button mat-stroked-button class="chip" [class.on]="filters().played" [attr.aria-pressed]="!!filters().played"
-            (click)="toggleRecentlyPlayed()"><mat-icon>history</mat-icon> <ng-container i18n>Zuletzt gespielt</ng-container></button>
-    @if (auth.user()?.authEnabled) {
-      <button mat-stroked-button class="chip" [class.on]="filters().shared" [attr.aria-pressed]="!!filters().shared"
-              (click)="toggleSharedFilter()"><mat-icon>group</mat-icon> <ng-container i18n>Mit mir geteilt</ng-container></button>
-    }
-    @if (offline.pieces().length || offlineOnly()) {
-      <button mat-stroked-button class="chip" [class.on]="offlineOnly()" [attr.aria-pressed]="offlineOnly()"
-              (click)="toggleOfflineOnly()"><mat-icon>offline_pin</mat-icon> <ng-container i18n>Offline verfügbar</ng-container></button>
-    }
-    @for (c of collections(); track c.id) {
-      @let on = activeCollection()?.id === c.id;
-      <button mat-stroked-button class="chip" [class.on]="on" [attr.aria-pressed]="on" (click)="applyCollection(c)">
-        <mat-icon>saved_search</mat-icon> {{ c.name }}
+      <input #fileInput type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
+             (change)="onFilesSelected(fileInput)" />
+      <button mat-flat-button class="add" [matMenuTriggerFor]="addMenu" i18n-aria-label aria-label="Hinzufügen">
+        <mat-icon>add</mat-icon> <span class="label" i18n>Hinzufügen</span>
       </button>
-      @if (on) {
+      <mat-menu #addMenu="matMenu" xPosition="before">
+        <button mat-menu-item (click)="fileInput.click()" [disabled]="uploading()">
+          <mat-icon>upload_file</mat-icon> <span i18n>Dateien importieren</span>
+        </button>
+        <a mat-menu-item routerLink="/chords/new"><mat-icon>queue_music</mat-icon> <span i18n>Akkorde einfügen</span></a>
+        <a mat-menu-item routerLink="/find" i18n-title title="Freie Noten in Mutopia und IMSLP suchen">
+          <mat-icon>travel_explore</mat-icon> <span i18n>Noten finden</span>
+        </a>
+      </mat-menu>
+    </div>
+
+    <div class="view-row">
+      <button mat-stroked-button class="view-menu" [class.on]="!!activeCollection() || currentView() !== 'all'"
+              [matMenuTriggerFor]="viewMenu" [attr.aria-label]="viewMenuLabel()">
+        <mat-icon>{{ activeCollection() ? 'saved_search' : viewIcons[currentView()] }}</mat-icon>
+        <span class="view-name">{{ activeCollection()?.name ?? viewLabels[currentView()] }}</span>
+        <mat-icon class="drop" iconPositionEnd>arrow_drop_down</mat-icon>
+      </button>
+      @if (activeCollection(); as c) {
         <button mat-icon-button [matMenuTriggerFor]="collectionMenu" [matMenuTriggerData]="{ c }" [attr.aria-label]="collectionMenuLabel(c.name)">
           <mat-icon>more_vert</mat-icon>
         </button>
       }
-    }
-    @if (searching() && !activeCollection()) {
-      <button mat-button (click)="saveCollection()"><mat-icon>bookmark_add</mat-icon> <ng-container i18n>Suche speichern</ng-container></button>
-    }
+      <button mat-stroked-button type="button" class="filter-toggle" [class.on]="filtersOpen() || fieldFilterCount() > 0"
+              [attr.aria-expanded]="filtersOpen()" aria-controls="filter-panel" [attr.aria-label]="filterLabel()"
+              (click)="filtersOpen.set(!filtersOpen())">
+        <mat-icon>filter_list</mat-icon> <span class="label" i18n>Filter</span>
+        @if (fieldFilterCount(); as n) { <span class="filter-count" aria-hidden="true">{{ n }}</span> }
+      </button>
+      <button mat-icon-button class="sort" [class.on]="!!sort()" [matMenuTriggerFor]="sortMenu" [attr.aria-label]="sortMenuLabel()">
+        <mat-icon>sort</mat-icon>
+      </button>
+      <span class="spacer"></span>
+      <button mat-button class="select" (click)="startSelecting()" [disabled]="selecting() || shown().length === 0"
+              i18n-aria-label aria-label="Auswählen">
+        <mat-icon>checklist</mat-icon> <span class="label" i18n>Auswählen</span>
+      </button>
+      <button mat-icon-button (click)="view.set(view() === 'grid' ? 'list' : 'grid')" [attr.aria-label]="viewToggleLabel()">
+        <mat-icon>{{ view() === 'grid' ? 'view_list' : 'grid_view' }}</mat-icon>
+      </button>
+    </div>
   </div>
+
+  <mat-menu #viewMenu="matMenu">
+    @for (v of views(); track v) {
+      @let on = !activeCollection() && currentView() === v;
+      <button mat-menu-item role="menuitemradio" [attr.aria-checked]="on" [class.current]="on" (click)="chooseView(v)">
+        <mat-icon>{{ viewIcons[v] }}</mat-icon> <span>{{ viewLabels[v] }}</span>
+      </button>
+    }
+    @if (collections().length) {
+      <div class="menu-divider" role="separator"></div>
+      @for (c of collections(); track c.id) {
+        @let on = activeCollection()?.id === c.id;
+        <button mat-menu-item role="menuitemradio" [attr.aria-checked]="on" [class.current]="on" (click)="applyCollection(c)">
+          <mat-icon>saved_search</mat-icon> <span>{{ c.name }}</span>
+        </button>
+      }
+    }
+  </mat-menu>
+  <mat-menu #sortMenu="matMenu">
+    <button mat-menu-item role="menuitemradio" [attr.aria-checked]="!sort()" [class.current]="!sort()" (click)="sort.set(undefined)">
+      <mat-icon>{{ sort() ? '' : 'check' }}</mat-icon> <span i18n>Automatisch</span>
+    </button>
+    @for (s of sorts; track s) {
+      <button mat-menu-item role="menuitemradio" [attr.aria-checked]="sort() === s" [class.current]="sort() === s" (click)="sort.set(s)">
+        <mat-icon>{{ sort() === s ? 'check' : '' }}</mat-icon> <span>{{ sortLabels[s] }}</span>
+      </button>
+    }
+  </mat-menu>
   <mat-menu #collectionMenu="matMenu">
     <ng-template matMenuContent let-c="c">
       <button mat-menu-item (click)="renameCollection(c)"><mat-icon>edit</mat-icon> <ng-container i18n>Umbenennen</ng-container></button>
@@ -56,86 +95,81 @@
   </mat-menu>
 
   @let f = facets();
-  <div class="filter-row">
-    <button mat-stroked-button type="button" class="filter-toggle" [class.on]="filtersOpen()" [attr.aria-expanded]="filtersOpen()"
-            (click)="filtersOpen.set(!filtersOpen())">
-      <mat-icon>filter_list</mat-icon> <ng-container i18n>Filter</ng-container>
-      @if (fieldFilterCount(); as n) { <span class="filter-count">{{ n }}</span> }
-    </button>
-    <div class="filter-fields" [class.open]="filtersOpen()">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Art</mat-label>
-      <mat-select [value]="filters().type" (valueChange)="setFilter('type', $event)">
-        <mat-option [value]="undefined" i18n>Alle</mat-option>
-        @for (t of f?.types ?? []; track t.value) {
-          <mat-option [value]="t.value">{{ label(typeLabels, t.value) }} ({{ t.count }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Instrument</mat-label>
-      <mat-select [value]="filters().instrument" (valueChange)="setFilter('instrument', $event)">
-        <mat-option [value]="undefined" i18n>Alle</mat-option>
-        @for (t of f?.instruments ?? []; track t.value) {
-          <mat-option [value]="t.value">{{ label(instrumentLabels, t.value) }} ({{ t.count }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Künstler</mat-label>
-      <mat-select [value]="filters().artist" (valueChange)="setFilter('artist', $event)">
-        <mat-option [value]="undefined" i18n>Alle</mat-option>
-        @for (t of f?.artists ?? []; track t.value) {
-          <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Komponist</mat-label>
-      <mat-select [value]="filters().composer" (valueChange)="setFilter('composer', $event)">
-        <mat-option [value]="undefined" i18n>Alle</mat-option>
-        @for (t of f?.composers ?? []; track t.value) {
-          <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Genre</mat-label>
-      <mat-select [value]="filters().genre" (valueChange)="setFilter('genre', $event)">
-        <mat-option [value]="undefined" i18n>Alle</mat-option>
-        @for (t of f?.genres ?? []; track t.value) {
-          <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label i18n>Sortierung</mat-label>
-      <mat-select [value]="sort()" (valueChange)="sort.set($event)">
-        <mat-option [value]="undefined" i18n>Automatisch</mat-option>
-        @for (s of sorts; track s) {
-          <mat-option [value]="s">{{ sortLabels[s] }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+  @if (filtersOpen()) {
+    <div class="filter-panel" id="filter-panel">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n>Art</mat-label>
+          <mat-select [value]="filters().type" (valueChange)="setFilter('type', $event)">
+            <mat-option [value]="undefined" i18n>Alle</mat-option>
+            @for (t of f?.types ?? []; track t.value) {
+              <mat-option [value]="t.value">{{ label(typeLabels, t.value) }} ({{ t.count }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n>Instrument</mat-label>
+          <mat-select [value]="filters().instrument" (valueChange)="setFilter('instrument', $event)">
+            <mat-option [value]="undefined" i18n>Alle</mat-option>
+            @for (t of f?.instruments ?? []; track t.value) {
+              <mat-option [value]="t.value">{{ label(instrumentLabels, t.value) }} ({{ t.count }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n>Künstler</mat-label>
+          <mat-select [value]="filters().artist" (valueChange)="setFilter('artist', $event)">
+            <mat-option [value]="undefined" i18n>Alle</mat-option>
+            @for (t of f?.artists ?? []; track t.value) {
+              <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n>Komponist</mat-label>
+          <mat-select [value]="filters().composer" (valueChange)="setFilter('composer', $event)">
+            <mat-option [value]="undefined" i18n>Alle</mat-option>
+            @for (t of f?.composers ?? []; track t.value) {
+              <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label i18n>Genre</mat-label>
+          <mat-select [value]="filters().genre" (valueChange)="setFilter('genre', $event)">
+            <mat-option [value]="undefined" i18n>Alle</mat-option>
+            @for (t of f?.genres ?? []; track t.value) {
+              <mat-option [value]="t.value">{{ t.value }} ({{ t.count }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
     </div>
+  }
 
-    @if (activeFilterCount() || query()) {
-      <button mat-button (click)="clearFilters()"><mat-icon>filter_alt_off</mat-icon> <ng-container i18n>Zurücksetzen</ng-container></button>
-    }
-    <span class="spacer"></span>
-    <button mat-button (click)="startSelecting()" [disabled]="selecting() || shown().length === 0">
-      <mat-icon>checklist</mat-icon> <ng-container i18n>Auswählen</ng-container>
-    </button>
-    <mat-button-toggle-group [value]="view()" (change)="view.set($event.value)" i18n-aria-label aria-label="Ansicht" hideSingleSelectionIndicator>
-      <mat-button-toggle value="grid" i18n-aria-label aria-label="Kacheln"><mat-icon>grid_view</mat-icon></mat-button-toggle>
-      <mat-button-toggle value="list" i18n-aria-label aria-label="Liste"><mat-icon>view_list</mat-icon></mat-button-toggle>
-    </mat-button-toggle-group>
-  </div>
+  @if (activeChips().length || searching()) {
+    <div class="active-filters" role="toolbar" i18n-aria-label aria-label="Aktive Filter">
+      @for (c of activeChips(); track c.key) {
+        <button mat-stroked-button class="chip on" (click)="setFilter(c.key, undefined)" [attr.aria-label]="removeFilterLabel(c.text)">
+          {{ c.text }} <mat-icon iconPositionEnd>close</mat-icon>
+        </button>
+      }
+      @if (searching() && !activeCollection()) {
+        <button mat-button (click)="saveCollection()"><mat-icon>bookmark_add</mat-icon> <ng-container i18n>Suche speichern</ng-container></button>
+      }
+      @if (activeFilterCount() || query()) {
+        <button mat-button (click)="clearFilters()"><mat-icon>filter_alt_off</mat-icon> <ng-container i18n>Zurücksetzen</ng-container></button>
+      }
+    </div>
+  }
 
   @if (showRecent()) {
     <section class="recent" aria-labelledby="recent-heading">
-      <h2 id="recent-heading" i18n>Zuletzt gespielt</h2>
-      <div class="recent-row">
+      <h2 id="recent-heading">
+        <button type="button" class="fold" [attr.aria-expanded]="recentOpen()" aria-controls="recent-row" (click)="recentOpen.set(!recentOpen())">
+          <span i18n>Zuletzt gespielt</span> <mat-icon>{{ recentOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+      </h2>
+      @if (recentOpen()) {
+      <div class="recent-row" id="recent-row">
         @for (p of recent(); track p.id) {
           <a class="recent-card" [routerLink]="open(p)" [attr.title]="p.title">
             <div class="recent-thumb">
@@ -149,6 +183,7 @@
           </a>
         }
       </div>
+      }
     </section>
   }
 
@@ -186,7 +221,7 @@
       } @else if (activeFilterCount() || query() || offlineOnly()) {
         <p i18n>Nichts gefunden.</p>
       } @else {
-        <p i18n>Noch keine Noten. PDFs oder Bilder hierher ziehen oder <strong>Importieren</strong> tippen.</p>
+        <p i18n>Noch keine Noten. PDFs oder Bilder hierher ziehen oder über <strong>Hinzufügen</strong> importieren.</p>
       }
     </div>
   }
