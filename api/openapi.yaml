@@ -1582,7 +1582,23 @@ components:
         leftHanded: { type: boolean, description: Chord diagrams mirrored for left-handed players }
         easyF: { type: boolean, description: 'The capo suggestion counts F as an easy (open) shape; missing = true' }
         nightMode: { type: boolean, description: Sheet music inverted (light on dark) }
+        searchLinks:
+          description: Own search sites (#88), opened in the browser; the server never fetches them
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/SearchLink' }
         updatedAt: { type: string, format: date-time, readOnly: true, description: Empty when never saved }
+
+    SearchLink:
+      type: object
+      required: [name, url]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        url:
+          description: 'Search address; {q} is replaced by the search words. Without {q} the page opens as it is.'
+          type: string
+          maxLength: 500
+          pattern: '^https?://[^\s]+$'
 
     Bookmark:
       type: object

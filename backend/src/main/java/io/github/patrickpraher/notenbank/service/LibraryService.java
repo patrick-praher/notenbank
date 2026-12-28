@@ -170,7 +170,7 @@ public class LibraryService {
                 .format(LibraryExport.FormatEnum.fromValue(FORMAT)).version(VERSION)
                 .exportedAt(OffsetDateTime.now(ZoneOffset.UTC))
                 .pieces(pieces).setlists(new ArrayList<>(lists)).collections(new ArrayList<>(cols))
-                .preferences(prefs == null ? null : SettingsService.toApi(prefs).updatedAt(null));
+                .preferences(prefs == null ? null : settings.toApi(prefs).updatedAt(null));
         return new Export(manifest, files);
     }
 

@@ -18,7 +18,9 @@ Self-hosted sheet music and guitar chord/tab reader, optimised for Android table
 - **Find music** in open archives: pieces from the [Mutopia Project](https://www.mutopiaproject.org)
   (public domain or Creative Commons) are imported with one tap, with title, composer, source and
   licence; [IMSLP](https://imslp.org) works are linked, so you download a file that is public domain
-  in your country there and import it. Only the search words leave your server.
+  in your country there and import it. Only the search words leave your server. Add your own
+  search sites (a tab site, a publisher's shop …): they open in the browser with your search
+  words filled in; Notenbank never downloads anything from them.
 - **Installable app** (PWA): add it to the Android home screen from Chrome's menu, it opens
   in full screen and starts without network; English and German (follows the browser, switchable in the settings menu).
 - **Annotations** on the sheets: pen with pressure, highlighter, eraser, text and stamps

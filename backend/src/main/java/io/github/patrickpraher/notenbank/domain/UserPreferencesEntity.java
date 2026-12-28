@@ -33,6 +33,10 @@ public class UserPreferencesEntity extends PanacheEntityBase {
     public Boolean leftHanded;
     @Column(name = "easy_f")
     public Boolean easyF;
+    /** JSON array of SearchLink (#88) */
+    @Column(name = "search_links", columnDefinition = "text")
+    public String searchLinks;
+
     @Column(name = "updated_at", nullable = false)
     public Instant updatedAt;
 }
