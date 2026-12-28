@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -48,10 +47,17 @@ const RECENT = 12;
 
 const PAGE_SIZE = 48;
 
+/** What the library shows: everything or one of the built-in collections */
+export type LibraryView = 'all' | 'favourite' | 'played' | 'shared' | 'offline';
+
+/** The filters that show as removable chips while the filter panel is closed */
+const FIELD_KEYS = ['type', 'instrument', 'artist', 'composer', 'genre', 'tag', 'key'] as const;
+type FieldKey = (typeof FIELD_KEYS)[number];
+
 @Component({
   selector: 'app-library',
   imports: [
-    RouterLink, FormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule,
+    RouterLink, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatProgressBarModule, MatSelectModule, MatSnackBarModule, MatMenuModule, BulkEdit, AddToSetlist,
   ],
   host: { '(document:keydown.escape)': 'stopSelecting()' },
@@ -85,6 +91,17 @@ export class Library {
   readonly instrumentLabels = INSTRUMENT_LABELS;
   readonly sortLabels = SORT_LABELS;
   readonly sorts = Object.keys(SORT_LABELS) as PieceSort[];
+  readonly viewLabels: Record<LibraryView, string> = {
+    all: $localize`Alle Stücke`, favourite: $localize`Favoriten`, played: $localize`Zuletzt gespielt`,
+    shared: $localize`Mit mir geteilt`, offline: $localize`Offline verfügbar`,
+  };
+  readonly viewIcons: Record<LibraryView, string> = {
+    all: 'library_music', favourite: 'star', played: 'history', shared: 'group', offline: 'offline_pin',
+  };
+  private readonly fieldLabels: Record<FieldKey, string> = {
+    type: $localize`Art`, instrument: $localize`Instrument`, artist: $localize`Künstler`, composer: $localize`Komponist`,
+    genre: $localize`Genre`, tag: $localize`Tag`, key: $localize`Tonart`,
+  };
 
   readonly query = signal('');
   private readonly debouncedQuery = signal('');
@@ -111,11 +128,42 @@ export class Library {
   private suppressClick = false;
 
   readonly activeFilterCount = computed(() => Object.values(this.filters()).filter((v) => v).length);
-  /** set fields behind the phone's filter button (sorting counts too) */
-  readonly fieldFilterCount = computed(() => {
+  /** set fields behind the filter button */
+  readonly fieldFilterCount = computed(() => this.activeChips().length);
+  /** the set filter fields, shown as chips that remove them */
+  readonly activeChips = computed(() => {
     const f = this.filters();
-    return [f.type, f.instrument, f.artist, f.composer, f.genre, this.sort()].filter((v) => v).length;
+    return FIELD_KEYS.filter((k) => f[k]).map((key) => {
+      const value = f[key]!;
+      const shown = key === 'type' ? this.label(TYPE_LABELS, value) : key === 'instrument' ? this.label(INSTRUMENT_LABELS, value) : value;
+      return { key, text: `${this.fieldLabels[key]}: ${shown}` };
+    });
   });
+  readonly removeFilterLabel = (text: string) => $localize`Filter ${text}:filter: entfernen`;
+  readonly filterLabel = computed(() => {
+    const n = this.fieldFilterCount();
+    return n ? $localize`Filter (${n}:count: aktiv)` : $localize`Filter`;
+  });
+  readonly sortMenuLabel = computed(() => $localize`Sortierung: ${this.sort() ? SORT_LABELS[this.sort()!] : $localize`Automatisch`}:sort:`);
+  readonly viewToggleLabel = computed(() => (this.view() === 'grid' ? $localize`Als Liste anzeigen` : $localize`Als Kacheln anzeigen`));
+  /** the built-in collection shown now */
+  readonly currentView = computed<LibraryView>(() => {
+    const f = this.filters();
+    if (this.offlineOnly()) return 'offline';
+    if (f.played) return 'played';
+    if (f.favourite) return 'favourite';
+    if (f.shared) return 'shared';
+    return 'all';
+  });
+  /** the choices in the view menu: sharing only with sign-in, offline only with pieces kept on the device */
+  readonly views = computed<LibraryView[]>(() => {
+    const list: LibraryView[] = ['all', 'favourite', 'played'];
+    if (this.auth.user()?.authEnabled) list.push('shared');
+    if (this.offline.pieces().length || this.offlineOnly()) list.push('offline');
+    return list;
+  });
+  readonly viewMenuLabel = computed(() =>
+    $localize`Anzeigen: ${this.activeCollection()?.name ?? this.viewLabels[this.currentView()]}:view:`);
   readonly searching = computed(() => this.activeFilterCount() > 0 || !!this.query().trim());
 
   /** saved searches (#36) */
@@ -126,8 +174,10 @@ export class Library {
   /** the saved search that is shown now */
   readonly activeCollection = computed(() => this.collections().find((c) => sameFilter(c.filter, this.currentFilter())));
   readonly recent = signal<PieceSummary[]>([]);
-  /** phones: the filter fields are folded away behind a button */
+  /** the filter fields are folded away behind a button */
   readonly filtersOpen = signal(false);
+  /** the recently played strip can be folded; remembered on this device */
+  readonly recentOpen = signal(localStorage.getItem('notenbank.recentOpen') !== 'false');
   readonly showRecent = computed(() => !this.searching() && !this.sort() && !this.selecting() && !this.offlineOnly()
     && this.recent().length > 0);
 
@@ -142,6 +192,7 @@ export class Library {
       untracked(() => this.load(params, true));
     });
     effect(() => localStorage.setItem('notenbank.libraryView', this.view()));
+    effect(() => localStorage.setItem('notenbank.recentOpen', String(this.recentOpen())));
     this.loadFacets();
     this.loadCollections();
     this.loadRecent();
@@ -172,12 +223,25 @@ export class Library {
 
   // ---- favourites, recently played, saved searches (#36) ------------------------
 
-  toggleFavouriteFilter(): void {
-    this.setFilter('favourite', !this.filters().favourite);
-  }
-
-  toggleSharedFilter(): void {
-    this.setFilter('shared', !this.filters().shared);
+  /**
+   * Shows everything or one built-in collection; search and filter fields stay.
+   * Coming from a saved search starts fresh.
+   */
+  chooseView(view: LibraryView): void {
+    if (this.activeCollection()) {
+      this.clearFilters();
+      this.sort.set(undefined);
+    }
+    const wasPlayed = !!this.filters().played;
+    this.offlineOnly.set(view === 'offline');
+    this.filters.update((f) => ({
+      ...f,
+      favourite: view === 'favourite' || undefined,
+      played: view === 'played' || undefined,
+      shared: view === 'shared' || undefined,
+    }));
+    if (view === 'played') this.sort.set(PieceSort.LAST_PLAYED);
+    else if (wasPlayed && this.sort() === PieceSort.LAST_PLAYED) this.sort.set(undefined);
   }
 
   /** Marks pieces others share with the user, and own pieces that are shared (#34) */
@@ -190,20 +254,9 @@ export class Library {
     return $localize`Geteilt von ${name}:name:`;
   }
 
-  /** Pieces played at least once, the last one first */
-  toggleRecentlyPlayed(): void {
-    const on = !this.filters().played;
-    this.setFilter('played', on);
-    this.sort.set(on ? PieceSort.LAST_PLAYED : undefined);
-  }
-
-  /** Shows the saved search; tapped again it is left. */
+  /** Shows the saved search */
   applyCollection(c: Collection): void {
-    if (this.activeCollection()?.id === c.id) {
-      this.clearFilters();
-      this.sort.set(undefined);
-      return;
-    }
+    this.offlineOnly.set(false);
     const { q, sort, ...filters } = normalizeFilter(c.filter);
     this.filters.set(filters as Filters);
     this.query.set(q ?? '');
@@ -429,10 +482,6 @@ export class Library {
         this.error(e);
       },
     });
-  }
-
-  toggleOfflineOnly(): void {
-    this.offlineOnly.update((v) => !v);
   }
 
   private loadFacets(): void {

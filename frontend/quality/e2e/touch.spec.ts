@@ -50,10 +50,50 @@ test.describe('touch targets', () => {
   test('library collections', async ({ page }) => {
     await page.goto(PAGES['library']);
     await expect(page.getByRole('heading', { name: 'Zuletzt gespielt' })).toBeVisible();
-    await page.getByRole('button', { name: 'Sommerfest-Lieder' }).click();
+    await page.getByRole('button', { name: 'Anzeigen: Alle Stücke' }).click();
+    await expect(page.getByRole('menuitemradio', { name: 'Favoriten' })).toBeVisible();
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByRole('menuitemradio', { name: 'Sommerfest-Lieder' }).click();
+    await expect(page.getByRole('button', { name: 'Anzeigen: Sommerfest-Lieder' })).toBeVisible();
     await page.getByRole('button', { name: 'Sammlung Sommerfest-Lieder bearbeiten' }).click();
     await expect(page.getByRole('menuitem', { name: 'Umbenennen' })).toBeVisible();
     expect(await smallTargets(page)).toEqual([]);
+  });
+
+  test('library add, sort and filter controls', async ({ page }) => {
+    await page.goto(PAGES['library']);
+    await ready['library'](page);
+    await page.getByRole('button', { name: 'Hinzufügen' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Dateien importieren' })).toBeVisible();
+    expect(await smallTargets(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Sortierung: Automatisch' }).click();
+    await page.getByRole('menuitemradio', { name: 'Titel' }).first().click();
+    await expect(page.getByRole('button', { name: /^Sortierung: Titel/ })).toBeVisible();
+
+    // the filter fields are folded away; a chosen one shows as a chip that removes it
+    await expect(page.getByRole('combobox', { name: 'Art' })).toBeHidden();
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await page.getByRole('combobox', { name: 'Art' }).click();
+    await page.getByRole('option').nth(1).click();
+    expect(await smallTargets(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Filter (1 aktiv)' }).click();
+    await expect(page.getByRole('combobox', { name: 'Art' })).toBeHidden();
+    const chip = page.getByRole('button', { name: /^Filter Art: .* entfernen$/ });
+    await expect(chip).toBeVisible();
+    await chip.click();
+    await expect(chip).toBeHidden();
+  });
+
+  test('recently played folds away and stays folded', async ({ page }) => {
+    await page.goto(PAGES['library']);
+    const fold = page.getByRole('button', { name: 'Zuletzt gespielt' });
+    await expect(fold).toHaveAttribute('aria-expanded', 'true');
+    await fold.click();
+    await expect(page.locator('.recent-row')).toBeHidden();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Zuletzt gespielt' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.recent-row')).toBeHidden();
   });
 
   test('sheet viewer bar and settings', async ({ page }) => {
