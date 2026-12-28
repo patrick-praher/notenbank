@@ -21,3 +21,14 @@ main { flex: 1; overflow: auto; }
   background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container); font: var(--mat-sys-label-large); }
 
 .band-on { color: var(--mat-sys-primary); background: var(--mat-sys-secondary-container); }
+
+/* colourful Nord: a Frost blue bar with an Aurora yellow tab */
+:host-context(.palette-aurora) .toolbar {
+  --mat-toolbar-container-background-color: var(--nb-bar);
+  --mat-toolbar-container-text-color: #eceff4;
+  --mat-icon-button-icon-color: #eceff4;
+  --mat-button-text-label-text-color: #eceff4;
+  .logo { border-radius: 7px; box-shadow: 0 0 0 2px rgba(236, 239, 244, .7); }
+  .nav a.active { background: #ebcb8b; color: #2e3440; }
+  .band-on { background: #ebcb8b; color: #2e3440; }
+}

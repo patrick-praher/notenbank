@@ -219,6 +219,8 @@ function dropLegacyPiece(id: string): void {
 export class Preferences {
   private readonly api = inject(SettingsService);
   private timer?: ReturnType<typeof setTimeout>;
+  /** changes made before the server answered: they win over its (older) values */
+  private changedWhileLoading: Partial<Prefs> | null = {};
 
   readonly value = signal<Prefs>({ ...DEFAULT_PREFS, ...(read<Prefs>(PREFS_KEY) ?? legacyPrefs() ?? {}) });
 
@@ -229,18 +231,23 @@ export class Preferences {
   private async load(): Promise<void> {
     try {
       const server = await firstValueFrom(this.api.getPreferences());
+      const changed = this.changedWhileLoading ?? {};
       if (server.updatedAt) {
-        this.value.set(prefsFromApi(server));
+        this.value.set({ ...prefsFromApi(server), ...changed });
         write(PREFS_KEY, this.value());
+        if (Object.keys(changed).length) this.save();
       } else if (read<Prefs>(PREFS_KEY) ?? legacyPrefs()) {
         this.save(); // first time with server settings: take over what this device had
       }
     } catch {
       // offline: the local copy is used
+    } finally {
+      this.changedWhileLoading = null;
     }
   }
 
   update(patch: Partial<Prefs>): void {
+    if (this.changedWhileLoading) this.changedWhileLoading = { ...this.changedWhileLoading, ...patch };
     this.value.update((v) => ({ ...v, ...patch }));
     write(PREFS_KEY, this.value());
     clearTimeout(this.timer);

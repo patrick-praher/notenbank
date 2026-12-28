@@ -2,6 +2,10 @@
 export type Theme = 'system' | 'light' | 'dark';
 
 const KEY = 'notenbank.theme';
+const PALETTE_KEY = 'notenbank.palette';
+
+/** calm Nord, or the colourful one with Aurora accents */
+export type Palette = 'nord' | 'aurora';
 /** browser bar colours: the Nord surface of each mode */
 const BAR = { light: '#eceff4', dark: '#2e3440' } as const;
 
@@ -29,9 +33,28 @@ export function saveTheme(theme: Theme): void {
   applyTheme(theme);
 }
 
-/** Called once before the app starts, so the page does not flash in the other mode. */
+export function readPalette(): Palette {
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(PALETTE_KEY); } catch { /* storage blocked */ }
+  return stored === 'aurora' ? 'aurora' : 'nord';
+}
+
+export function applyPalette(palette: Palette, root: HTMLElement = document.documentElement): void {
+  root.classList.toggle('palette-aurora', palette === 'aurora');
+}
+
+export function savePalette(palette: Palette): void {
+  try {
+    if (palette === 'nord') localStorage.removeItem(PALETTE_KEY);
+    else localStorage.setItem(PALETTE_KEY, palette);
+  } catch { /* storage blocked: only for this visit */ }
+  applyPalette(palette);
+}
+
+/** Called once before the app starts, so the page does not flash in the other colours. */
 export function initTheme(): Theme {
   const theme = readTheme();
   applyTheme(theme);
+  applyPalette(readPalette());
   return theme;
 }

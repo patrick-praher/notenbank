@@ -1,4 +1,4 @@
-import { applyTheme, readTheme, saveTheme } from './theme';
+import { applyTheme, readPalette, readTheme, savePalette, saveTheme } from './theme';
 
 describe('theme', () => {
   afterEach(() => {
@@ -29,5 +29,21 @@ describe('theme', () => {
     expect([light.content, dark.content]).toEqual(['#eceff4', '#eceff4']);
     applyTheme('system');
     expect([light.content, dark.content]).toEqual(['#eceff4', '#2e3440']);
+  });
+});
+
+describe('palette', () => {
+  afterEach(() => {
+    localStorage.removeItem('notenbank.palette');
+    document.documentElement.classList.remove('palette-aurora');
+  });
+
+  it('is calm Nord unless the colourful one is chosen', () => {
+    expect(readPalette()).toBe('nord');
+    savePalette('aurora');
+    expect(readPalette()).toBe('aurora');
+    expect(document.documentElement.classList.contains('palette-aurora')).toBe(true);
+    savePalette('nord');
+    expect(document.documentElement.classList.contains('palette-aurora')).toBe(false);
   });
 });
