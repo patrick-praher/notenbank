@@ -31,7 +31,7 @@ const BLACK_AFTER: Record<number, number> = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
     :host { display: block; }
     svg { display: block; width: 100%; height: auto; }
     .white { fill: #fff; stroke: var(--mat-sys-outline); stroke-width: 0.7; }
-    .black { fill: #222; }
+    .black { fill: #2e3440; }
     .dot { fill: var(--mat-sys-primary); stroke: #fff; stroke-width: 0.6; }
     .dot.bass { fill: var(--mat-sys-tertiary); }
   `,

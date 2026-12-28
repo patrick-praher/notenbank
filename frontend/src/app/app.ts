@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { Auth } from './auth/auth';
 import { AppUpdate } from './shared/app-update';
 import { currentLanguage, Language, LANGUAGES, switchLanguage } from './shared/language';
+import { readTheme, saveTheme, Theme } from './shared/theme';
 
 @Component({
   selector: 'app-root',
@@ -29,6 +30,12 @@ export class App {
   private readonly injector = inject(Injector);
   readonly languages = LANGUAGES;
   readonly language = currentLanguage();
+  readonly themes: readonly { code: Theme; label: string; icon: string }[] = [
+    { code: 'system', label: $localize`Wie das Gerät`, icon: 'brightness_auto' },
+    { code: 'light', label: $localize`Hell`, icon: 'light_mode' },
+    { code: 'dark', label: $localize`Dunkel`, icon: 'dark_mode' },
+  ];
+  readonly theme = signal<Theme>(readTheme());
 
   constructor() {
     inject(AppUpdate).start();
@@ -49,6 +56,11 @@ export class App {
           setTimeout(() => window.location.reload(), 1500);
         });
     }
+  }
+
+  setTheme(theme: Theme): void {
+    saveTheme(theme);
+    this.theme.set(theme);
   }
 
   setLanguage(lang: Language): void {

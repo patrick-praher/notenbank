@@ -5,20 +5,82 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
+// Nord colours (https://www.nordtheme.com): Polar Night, Snow Storm, Frost and Aurora
+$nord0: #2e3440; $nord1: #3b4252; $nord2: #434c5e; $nord3: #4c566a;
+$nord4: #d8dee9; $nord5: #e5e9f0; $nord6: #eceff4;
+$nord7: #8fbcbb; $nord8: #88c0d0; $nord9: #81a1c1; $nord10: #5e81ac;
+$nord11: #bf616a; $nord12: #d08770; $nord13: #ebcb8b; $nord14: #a3be8c; $nord15: #b48ead;
+
+@function ld($light, $dark) { @return light-dark($light, $dark); }
+
 html {
   height: 100%;
+  // light or dark follows the device; the settings menu can pin one (html.theme-light / .theme-dark)
+  color-scheme: light dark;
+  &.theme-light { color-scheme: light; }
+  &.theme-dark { color-scheme: dark; }
   @include mat.theme(
     (
       color: (
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
+        theme-type: color-scheme,
       ),
       typography: Roboto,
       density: 0,
     )
   );
+  // the Material roles in Nord colours: Snow Storm surfaces and Frost accents in light,
+  // Polar Night surfaces and brighter Frost in dark. Text colours in light mode are a little darker
+  // than the Nord originals (#5e81ac, #bf616a, #b48ead), so they reach 4.5:1 on every surface.
+  @include mat.theme-overrides((
+    primary: ld(#44648c, $nord8),
+    on-primary: ld($nord6, $nord0),
+    primary-container: ld(#d3dfec, #3d5573),
+    on-primary-container: ld($nord0, $nord6),
+    inverse-primary: ld($nord8, $nord10),
+    surface-tint: ld(#44648c, $nord8),
+    secondary: ld($nord3, #9db4cc),
+    on-secondary: ld($nord6, $nord0),
+    secondary-container: ld(#d0e1ea, #3e5266),
+    on-secondary-container: ld($nord0, $nord6),
+    tertiary: ld(#7d5a77, #c4a3be),
+    on-tertiary: ld($nord6, $nord0),
+    tertiary-container: ld(#eadde8, #5b4a5a),
+    on-tertiary-container: ld($nord0, $nord6),
+    error: ld(#9c4650, #e0959b),
+    on-error: ld($nord6, $nord0),
+    error-container: ld(#f2d9db, #5e3a40),
+    on-error-container: ld($nord0, $nord6),
+    background: ld($nord6, $nord0),
+    on-background: ld($nord0, $nord6),
+    surface: ld($nord6, $nord0),
+    surface-dim: ld($nord4, #272c36),
+    surface-bright: ld(#f5f7fa, $nord2),
+    surface-container-lowest: ld(#f8f9fb, #272c36),
+    surface-container-low: ld(#e9edf2, #333a47),
+    surface-container: ld($nord5, $nord1),
+    surface-container-high: ld(#dfe4ec, #3e4555),
+    surface-container-highest: ld($nord4, $nord2),
+    surface-variant: ld($nord4, $nord2),
+    on-surface: ld($nord0, $nord6),
+    on-surface-variant: ld($nord3, $nord4),
+    inverse-surface: ld($nord1, $nord6),
+    inverse-on-surface: ld($nord6, $nord0),
+    outline: ld(#6b7489, #8c97ad),
+    outline-variant: ld(#c8d0dc, $nord3),
+  ));
   // tablet: every touch target at least 48 px (NFR-2); toggles default to 40 px
   @include mat.button-toggle-overrides((height: 48px));
+
+  // colours of the app's own parts, shared by light and dark
+  --nb-star: #{ld($nord12, $nord13)};
+  --nb-good: #{ld(#45702f, $nord14)};
+  --nb-paper: #fff; // sheets, thumbnails and diagrams stay paper-white also in dark mode
+  --nb-on-paper: #{$nord3};
+  --nb-stage: #{$nord0}; // the viewer's surroundings
+  --nb-stage-bar: #{rgba($nord1, .94)};
+  --nb-accent: #{$nord10};
 }
 
 .mat-button-toggle { min-width: 48px; }
@@ -50,11 +112,6 @@ html {
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
   // Set a default background, font and text colors for the application using
   // Angular Material's system-level CSS variables. Learn more about these
   // variables at https://material.angular.dev/guide/system-variables

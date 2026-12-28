@@ -1,6 +1,6 @@
 :host { position: fixed; inset: 0; z-index: 100; }
 
-.viewer { position: relative; width: 100%; height: 100%; background: #2b2b2b; color: white; user-select: none; }
+.viewer { position: relative; width: 100%; height: 100%; background: var(--nb-stage); color: white; user-select: none; }
 
 .stage {
   position: absolute; inset: 0; overflow: hidden;
@@ -20,7 +20,7 @@
 
 .bar {
   position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  background: rgba(32, 32, 32, .92); color: white; backdrop-filter: blur(6px);
+  background: var(--nb-stage-bar); color: white; backdrop-filter: blur(6px);
   --mat-icon-button-icon-color: white;
   // toggles readable on the dark bar
   --mat-button-toggle-text-color: rgba(255, 255, 255, .75);
@@ -85,7 +85,7 @@ app-auto-scroll-bar.raised { bottom: 76px; }
 // jump marks (#21): on top of the pages, scrolling with them
 .marks-layer { position: absolute; top: 0; left: 0; width: 100%; height: 0; pointer-events: none; }
 .mark { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-width: 48px; height: 48px;
-  padding: 0 12px; border: none; border-radius: 24px; background: rgba(0, 92, 187, .78); color: white; font: inherit;
+  padding: 0 12px; border: none; border-radius: 24px; background: rgba(94, 129, 172, .9); color: white; font: inherit;
   font-weight: 600; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 .placing { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center;
   gap: 4px; max-width: calc(100% - 24px); padding: 4px 4px 4px 16px; border-radius: 28px;
