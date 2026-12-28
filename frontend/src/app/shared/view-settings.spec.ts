@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { of, Subject } from 'rxjs';
+import { SettingsService } from '../api/api/settings.service';
+import { UserPreferences } from '../api/model/userPreferences';
 import {
   DEFAULT_PIECE_VIEW, DEFAULT_PREFS, legacyPieceView, legacyPrefs, pieceViewFromApi, pieceViewToApi, prefsFromApi,
-  prefsToApi, samePieceView,
+  Preferences, prefsToApi, samePieceView,
 } from './view-settings';
 
 afterEach(() => localStorage.clear());
@@ -40,5 +44,25 @@ describe('view settings', () => {
     localStorage.setItem('notenbank.page.p1', '4');
     localStorage.setItem('notenbank.chords.piece.p1', JSON.stringify({ transpose: 2, capo: null, accidentals: 'flat', strum: null }));
     expect(legacyPieceView('p1')).toEqual({ transpose: 2, capo: null, accidentals: 'flat', strum: null, lastPage: 4 });
+  });
+});
+
+describe('preferences', () => {
+  it('keeps a change made while the server settings were still loading', async () => {
+    const answer = new Subject<UserPreferences>();
+    const saved: UserPreferences[] = [];
+    TestBed.configureTestingModule({ providers: [{ provide: SettingsService, useValue: {
+      getPreferences: () => answer,
+      savePreferences: ({ userPreferences }: { userPreferences: UserPreferences }) => { saved.push(userPreferences); return of(userPreferences); },
+    } }] });
+    const prefs = TestBed.inject(Preferences);
+    prefs.update({ searchLinks: [{ name: 'Tabs', url: 'https://tabs.example.org/?q={q}' }] });
+    answer.next({ ...prefsToApi(DEFAULT_PREFS), nightMode: true, updatedAt: '2026-01-01T00:00:00Z' });
+    answer.complete();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(prefs.value().searchLinks).toEqual([{ name: 'Tabs', url: 'https://tabs.example.org/?q={q}' }]);
+    expect(prefs.value().nightMode).toBe(true); // the rest comes from the server
+    expect(saved.at(-1)?.searchLinks).toHaveLength(1);
   });
 });
