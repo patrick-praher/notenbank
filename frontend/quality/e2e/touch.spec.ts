@@ -21,7 +21,6 @@ const ready: Record<string, (page: Page) => Promise<void>> = {
   editor: (p) => expect(p.getByLabel('Lied mit Akkorden')).toBeVisible(),
   extract: (p) => expect(p.getByRole('button', { name: 'Seite 3', exact: true })).toBeVisible(),
   find: async (p) => {
-    await mockCatalog(p);
     await p.getByLabel('Titel oder Komponist').fill('Abendlied');
     await p.getByRole('button', { name: 'Suchen' }).click();
     await expect(p.getByRole('link', { name: 'Auf IMSLP öffnen' })).toBeVisible();
@@ -31,6 +30,8 @@ const ready: Record<string, (page: Page) => Promise<void>> = {
 test.describe('touch targets', () => {
   for (const [name, path] of Object.entries(PAGES)) {
     test(name, async ({ page }) => {
+      // the catalogue is faked before the page (and its service worker) starts
+      if (name === 'find') await mockCatalog(page);
       await page.goto(path);
       await ready[name](page);
       expect(await smallTargets(page)).toEqual([]);

@@ -27,7 +27,6 @@ test.describe('phone', () => {
     editor: (p) => expect(p.getByLabel('Lied mit Akkorden')).toBeVisible(),
     extract: (p) => expect(p.getByRole('button', { name: 'Seite 3', exact: true })).toBeVisible(),
     find: async (p) => {
-      await mockCatalog(p);
       await p.getByLabel('Titel oder Komponist').fill('Abendlied');
       await p.getByRole('button', { name: 'Suchen' }).click();
       await expect(p.getByRole('link', { name: 'Auf IMSLP öffnen' })).toBeVisible();
@@ -36,6 +35,8 @@ test.describe('phone', () => {
 
   for (const [name, path] of Object.entries(PAGES)) {
     test(`${name}: nothing sticks out of the screen`, async ({ page }) => {
+      // the catalogue is faked before the page (and its service worker) starts
+      if (name === 'find') await mockCatalog(page);
       await page.goto(path);
       await ready[name](page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(412);
