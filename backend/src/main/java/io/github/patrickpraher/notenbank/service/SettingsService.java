@@ -6,6 +6,7 @@ import io.github.patrickpraher.notenbank.api.model.DisplayMode;
 import io.github.patrickpraher.notenbank.api.model.LinkPoint;
 import io.github.patrickpraher.notenbank.api.model.PageRotation;
 import io.github.patrickpraher.notenbank.api.model.PieceSettings;
+import io.github.patrickpraher.notenbank.api.model.SearchLink;
 import io.github.patrickpraher.notenbank.api.model.UserPreferences;
 import io.github.patrickpraher.notenbank.domain.PieceSettingsEntity;
 import io.github.patrickpraher.notenbank.domain.UserPreferencesEntity;
@@ -102,6 +103,8 @@ public class SettingsService {
         e.nightMode = in.getNightMode();
         e.leftHanded = in.getLeftHanded();
         e.easyF = in.getEasyF();
+        e.searchLinks = toJson(in.getSearchLinks() == null ? null : in.getSearchLinks().stream()
+                .map(l -> new SearchLink().name(l.getName().strip()).url(l.getUrl().strip())).toList());
         e.updatedAt = Instant.now();
         e.persist();
         return toApi(e);
@@ -126,7 +129,7 @@ public class SettingsService {
                 .updatedAt(e.updatedAt.atOffset(ZoneOffset.UTC));
     }
 
-    static UserPreferences toApi(UserPreferencesEntity e) {
+    public UserPreferences toApi(UserPreferencesEntity e) {
         return new UserPreferences()
                 .displayMode(e.displayMode == null ? null : DisplayMode.fromValue(e.displayMode))
                 .autoFullscreen(e.autoFullscreen).chordFontSize(e.chordFontSize).chordColumns(e.chordColumns)
@@ -135,6 +138,7 @@ public class SettingsService {
                 .nightMode(e.nightMode)
                 .leftHanded(e.leftHanded)
                 .easyF(e.easyF)
+                .searchLinks(fromJson(e.searchLinks, new TypeReference<List<SearchLink>>() { }))
                 .updatedAt(e.updatedAt.atOffset(ZoneOffset.UTC));
     }
 

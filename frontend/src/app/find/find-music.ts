@@ -7,6 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -14,6 +15,10 @@ import { CatalogService } from '../api/api/catalog.service';
 import { CatalogEntry } from '../api/model/catalogEntry';
 import { CatalogSource } from '../api/model/catalogSource';
 import { ImportItem } from '../api/model/importItem';
+import { SearchLink } from '../api/model/searchLink';
+import { Preferences } from '../shared/view-settings';
+import { searchUrl } from './search-links';
+import { SearchLinksDialog } from './search-links-dialog';
 
 const SOURCE_NAMES: Record<CatalogSource, string> = { MUTOPIA: 'Mutopia Project', IMSLP: 'IMSLP' };
 
@@ -43,6 +48,8 @@ export class FindMusic {
   private readonly catalog = inject(CatalogService);
   private readonly snack = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly prefs = inject(Preferences);
 
   protected readonly query = signal('');
   protected readonly searching = signal(false);
@@ -53,6 +60,17 @@ export class FindMusic {
   /** Import state per entry: running, or the piece it became. */
   protected readonly imports = signal<Record<string, 'running' | ImportItem>>({});
   protected readonly groups = computed(() => groupBySource(this.results()));
+  /** Own search sites with the address for the words typed so far (null: words needed). */
+  protected readonly links = computed(() =>
+    this.prefs.value().searchLinks.map((link) => ({ link, href: searchUrl(link, this.query()) })));
+
+  protected editLinks(): void {
+    this.dialog.open<SearchLinksDialog, SearchLink[], SearchLink[]>(SearchLinksDialog, {
+      data: this.prefs.value().searchLinks, autoFocus: 'first-tabbable',
+    }).afterClosed().subscribe((links) => {
+      if (links) this.prefs.update({ searchLinks: links });
+    });
+  }
 
   protected async search(): Promise<void> {
     const q = this.query().trim();

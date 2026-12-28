@@ -4,6 +4,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -109,5 +110,28 @@ class SettingsTest {
                 .body("diagrams", is("piano")).body("largeDiagrams", is(true)).body("nightMode", is(true)).body("leftHanded", is(true)).body("easyF", is(false));
         given().contentType(ContentType.JSON).body(Map.of("chordColumns", 3))
                 .put("/api/v1/me/preferences").then().statusCode(400);
+    }
+
+    @Test
+    void searchLinks() {
+        String url = "https://tabs.example.org/search?title={q}&type=chords";
+        given().contentType(ContentType.JSON).body(Map.of("searchLinks", List.of(Map.of("name", " Tabs ", "url", url))))
+                .put("/api/v1/me/preferences").then().statusCode(200)
+                .body("searchLinks[0].name", is("Tabs")).body("searchLinks[0].url", is(url));
+        given().get("/api/v1/me/preferences").then().statusCode(200)
+                .body("searchLinks", hasSize(1)).body("searchLinks[0].url", is(url));
+
+        // only web addresses: no javascript: or other schemes, no spaces
+        for (String bad : List.of("javascript:alert(1)", "ftp://x.org/{q}", "https://x.org/a b", "")) {
+            given().contentType(ContentType.JSON).body(Map.of("searchLinks", List.of(Map.of("name", "X", "url", bad))))
+                    .put("/api/v1/me/preferences").then().statusCode(400);
+        }
+        given().contentType(ContentType.JSON).body(Map.of("searchLinks", List.of(Map.of("name", "", "url", url))))
+                .put("/api/v1/me/preferences").then().statusCode(400);
+
+        // an empty list removes them
+        given().contentType(ContentType.JSON).body(Map.of("searchLinks", List.of()))
+                .put("/api/v1/me/preferences").then().statusCode(200);
+        given().get("/api/v1/me/preferences").then().statusCode(200).body("searchLinks", nullValue());
     }
 }

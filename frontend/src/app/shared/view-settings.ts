@@ -11,6 +11,7 @@ import { PieceSettings, PieceSettingsAccidentalsEnum } from '../api/model/pieceS
 import { Bookmark } from '../api/model/bookmark';
 import { LinkPoint } from '../api/model/linkPoint';
 import { PageRotation } from '../api/model/pageRotation';
+import { SearchLink } from '../api/model/searchLink';
 import { UserPreferences, UserPreferencesDiagramsEnum } from '../api/model/userPreferences';
 import type { Accidentals } from '../chords/chord';
 import type { DisplayMode } from '../viewer/navigation';
@@ -30,11 +31,13 @@ export interface Prefs {
   leftHanded: boolean;
   /** the capo suggestion counts F as an easy shape */
   easyF: boolean;
+  /** own search sites, opened in the browser (#88) */
+  searchLinks: SearchLink[];
 }
 
 export const DEFAULT_PREFS: Prefs = {
   displayMode: 'auto', autoFullscreen: true, chordFontSize: 1.2, chordColumns: 1, diagrams: 'off', largeDiagrams: false,
-  nightMode: false, leftHanded: false, easyF: true,
+  nightMode: false, leftHanded: false, easyF: true, searchLinks: [],
 };
 
 /** Margins cut off every page, as parts of the page width/height */
@@ -93,6 +96,7 @@ export function prefsFromApi(p: UserPreferences): Prefs {
     nightMode: p.nightMode ?? DEFAULT_PREFS.nightMode,
     leftHanded: p.leftHanded ?? DEFAULT_PREFS.leftHanded,
     easyF: p.easyF ?? DEFAULT_PREFS.easyF,
+    searchLinks: p.searchLinks ?? [],
   };
 }
 
@@ -107,6 +111,7 @@ export function prefsToApi(p: Prefs): UserPreferences {
     nightMode: p.nightMode,
     leftHanded: p.leftHanded,
     easyF: p.easyF,
+    searchLinks: p.searchLinks,
   };
 }
 

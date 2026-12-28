@@ -32,4 +32,35 @@ test.describe('find music', () => {
     await page.getByLabel('Titel oder Komponist').press('Enter');
     await expect(page.getByText('IMSLP antwortet gerade nicht')).toBeVisible();
   });
+
+  test('own search sites open in the browser with the words filled in', async ({ page }) => {
+    await page.goto(PAGES['find']);
+    await page.getByRole('button', { name: 'Eigene Suchseite hinzufügen' }).click();
+    const dialog = page.getByRole('dialog');
+    // address copied after searching for the example word: the word becomes {q}, the name comes from the site
+    await dialog.getByLabel('Adresse').fill('https://www.tabs.example.org/search?value=notenbank&type=chords');
+    await dialog.getByLabel('Adresse').blur();
+    await expect(dialog.getByLabel('Adresse')).toHaveValue('https://www.tabs.example.org/search?value={q}&type=chords');
+    await expect(dialog.getByLabel('Name')).toHaveValue('tabs.example.org');
+    await dialog.getByLabel('Name').fill('Tabs');
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+
+    // words needed first
+    await expect(page.getByRole('button', { name: 'Auf Tabs suchen' })).toBeDisabled();
+    await page.getByLabel('Titel oder Komponist').fill('Hey Jude');
+    const link = page.getByRole('link', { name: 'Auf Tabs suchen' });
+    await expect(link).toHaveAttribute('href', 'https://www.tabs.example.org/search?value=Hey%20Jude&type=chords');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(page.getByRole('button', { name: 'Suchseiten bearbeiten' })).toBeVisible();
+  });
+
+  test('a search site needs a web address', async ({ page }) => {
+    await page.goto(PAGES['find']);
+    await page.getByRole('button', { name: 'Eigene Suchseite hinzufügen' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Adresse').fill('javascript:alert(1)');
+    await dialog.getByLabel('Name').fill('Böse');
+    await expect(dialog.getByText('Eine Adresse mit https:// am Anfang')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+  });
 });

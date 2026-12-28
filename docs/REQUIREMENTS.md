@@ -132,7 +132,10 @@ Priority: **E** = essential (MVP), **A** = advanced.
   time, parts joined into one PDF, with composer, source and licence. IMSLP is only linked: its
   downloads sit behind a bot check and its public-domain status depends on the country, so the
   user downloads in the browser. CPDL is behind a Cloudflare check and left out. Commercial tab
-  sites are never fetched (copyright and their terms); own search links follow in #88.
+  sites are never fetched (copyright and their terms).
+- **FR-7 (A)** Own search sites per user (#88): name + address with `{q}` for the search words,
+  kept in the user preferences (so on every device and in the backup). They open in a new browser
+  tab; the server never fetches them. Only http(s) addresses are accepted.
 
 ### 5.2 Metadata
 - **FR-10 (E)** Edit all metadata fields; multi-select bulk edit (e.g. set genre for 20 pieces).

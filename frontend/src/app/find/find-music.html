@@ -20,6 +20,24 @@
     <button mat-flat-button type="submit" class="go" [disabled]="query().trim().length < 2 || searching()" i18n>Suchen</button>
   </form>
 
+  <section class="own" i18n-aria-label aria-label="Eigene Suchseiten">
+    @for (l of links(); track $index) {
+      @if (l.href) {
+        <a mat-stroked-button class="site" [href]="l.href" target="_blank" rel="noopener noreferrer">
+          <mat-icon>open_in_new</mat-icon> <ng-container i18n>Auf {{ l.link.name }} suchen</ng-container>
+        </a>
+      } @else {
+        <button mat-stroked-button type="button" class="site" disabled i18n-title title="Erst Suchwörter eingeben">
+          <mat-icon>open_in_new</mat-icon> <ng-container i18n>Auf {{ l.link.name }} suchen</ng-container>
+        </button>
+      }
+    }
+    <button mat-button type="button" class="edit-links" (click)="editLinks()">
+      <mat-icon>{{ links().length ? 'edit' : 'add_link' }}</mat-icon>
+      @if (links().length) { <ng-container i18n>Suchseiten bearbeiten</ng-container> } @else { <ng-container i18n>Eigene Suchseite hinzufügen</ng-container> }
+    </button>
+  </section>
+
   @if (searching()) { <mat-progress-bar mode="indeterminate" /> }
   @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
   @for (name of failed(); track name) {
