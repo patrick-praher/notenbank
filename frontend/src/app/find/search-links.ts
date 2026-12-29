@@ -34,3 +34,13 @@ export function nameFromUrl(url: string): string {
     return '';
   }
 }
+
+/** Ready-made sites to add with one tap (#88): MuseScore has MusicXML for the score viewer. */
+export const PRESET_LINKS: readonly (SearchLink & { hint: string })[] = [
+  { name: 'MuseScore', url: 'https://musescore.com/sheetmusic?text={q}', hint: $localize`MusicXML-Noten (Download mit Konto)` },
+];
+
+/** Same site and search, whatever the name */
+export function sameLink(a: SearchLink, b: SearchLink): boolean {
+  return a.url.trim().toLowerCase() === b.url.trim().toLowerCase();
+}
