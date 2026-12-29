@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PAGES } from './data';
 import { fakePiano, send } from './midi';
+import { mockScore, SCORE } from './score';
 
 test.describe('MIDI piano', () => {
   test('connect, learn the soft pedal and turn pages with it', async ({ page }) => {
@@ -43,5 +44,32 @@ test.describe('MIDI piano', () => {
     await page.getByRole('menuitem', { name: 'MIDI-Klavier …' }).click();
     await page.getByRole('button', { name: 'MIDI einschalten' }).click();
     await expect(page.getByText('Dieser Browser kann kein MIDI.')).toBeVisible();
+  });
+
+  test('the cursor follows the notes played on the piano in a MusicXML score', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await mockScore(page);
+    await page.goto(`/pieces/${SCORE}/score`);
+    await expect(page.getByRole('heading', { name: 'Tonleiter' })).toBeVisible();
+    await expect(page.locator('.score svg').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    const cursor = page.locator('.score img[id^="cursorImg"]').first();
+    await expect(cursor).toBeVisible();
+    const x = async () => (await cursor.boundingBox())!.x;
+    const start = await x();
+
+    await send(page, [0x90, 61, 80]); // C#: wrong, stays
+    await expect(page.locator('.scroller.wrong')).toBeVisible();
+    expect(await x()).toBe(start);
+    await send(page, [0x90, 60, 80]); // C
+    await expect.poll(x).toBeGreaterThan(start);
+    const second = await x();
+    await send(page, [0x90, 64, 80]); // E: D was left out, it moves on anyway
+    await expect.poll(x).toBeGreaterThan(second);
+    await send(page, [0x90, 65, 80]); // F, the end
+    await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' })).toHaveAttribute('aria-pressed', 'false');
   });
 });

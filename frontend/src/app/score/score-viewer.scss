@@ -16,3 +16,8 @@
 // the score is engraved on white like paper, also in dark surroundings
 .scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; background: var(--nb-paper); }
 .score { padding: 8px 0 40vh; }
+
+/* following the MIDI piano (#100) */
+.follow.on { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+.scroller { transition: box-shadow .15s; }
+.scroller.wrong { box-shadow: inset 0 0 0 4px var(--mat-sys-error); }
