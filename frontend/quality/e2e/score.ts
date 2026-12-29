@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 
 export const SCORE = '00000000-0000-4000-8000-000000000099';
 const SCORE_FILE = '00000000-0000-4000-8000-000000000098';
@@ -34,4 +34,9 @@ export async function mockScore(page: Page, kind: 'melody' | 'piano' | 'bars' = 
     files: [{ id: SCORE_FILE, filename: 'tonleiter.musicxml', mimeType: 'application/vnd.recordare.musicxml+xml', size: MUSICXML.length, sha256: 'x' }],
   } }));
   await page.context().route(`**/api/v1/pieces/${SCORE}/files/${SCORE_FILE}`, (r) => r.fulfill({ body: MUSICXML, contentType: 'application/vnd.recordare.musicxml+xml' }));
+}
+
+/** The score is engraved (OpenSheetMusicDisplay is a large chunk: give a busy CI machine time). */
+export async function scoreShown(page: Page): Promise<void> {
+  await expect(page.locator('.score svg').first()).toBeVisible({ timeout: 15000 });
 }

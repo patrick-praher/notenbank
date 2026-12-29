@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { PAGES } from './data';
 import { Locator, Page } from '@playwright/test';
 import { fakePiano, send } from './midi';
-import { mockScore, SCORE } from './score';
+import { mockScore, SCORE, scoreShown } from './score';
 
 test.describe('MIDI piano', () => {
   test('connect, learn the soft pedal and turn pages with it', async ({ page }) => {
@@ -53,7 +53,7 @@ test.describe('MIDI piano', () => {
     await mockScore(page);
     await page.goto(`/pieces/${SCORE}/score`);
     await expect(page.getByRole('heading', { name: 'Tonleiter' })).toBeVisible();
-    await expect(page.locator('.score svg').first()).toBeVisible();
+    await scoreShown(page);
 
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
     await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
@@ -80,7 +80,7 @@ test.describe('MIDI piano', () => {
     await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
     await mockScore(page, 'piano');
     await page.goto(`/pieces/${SCORE}/score`);
-    await expect(page.locator('.score svg').first()).toBeVisible();
+    await scoreShown(page);
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
     await page.getByRole('menuitemradio', { name: 'Linke Hand' }).click();
     await expect(page.locator('.hand-badge')).toHaveText('L');
@@ -103,7 +103,7 @@ test.describe('MIDI piano', () => {
     await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
     await mockScore(page, 'bars');
     await page.goto(`/pieces/${SCORE}/score`);
-    await expect(page.locator('.score svg').first()).toBeVisible();
+    await scoreShown(page);
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
     await expect(page.getByText('tipp auf einen Takt')).toBeVisible();
     await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
@@ -127,7 +127,7 @@ test.describe('MIDI piano', () => {
     await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
     await mockScore(page, 'bars');
     await page.goto(`/pieces/${SCORE}/score`);
-    await expect(page.locator('.score svg').first()).toBeVisible();
+    await scoreShown(page);
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
     await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
@@ -143,7 +143,7 @@ test.describe('MIDI piano', () => {
   test('a tap does nothing while not following', async ({ page }) => {
     await mockScore(page, 'bars');
     await page.goto(`/pieces/${SCORE}/score`);
-    await expect(page.locator('.score svg').first()).toBeVisible();
+    await scoreShown(page);
     await tapMiddle(page, page.locator('.score g#osmd-m2-0'));
     await expect(page.getByText('Weiter ab Takt')).toHaveCount(0);
   });
