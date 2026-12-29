@@ -72,4 +72,24 @@ test.describe('MIDI piano', () => {
     await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' })).toHaveAttribute('aria-pressed', 'false');
   });
+
+  test('a chord sheet shows the chord held on the piano and whether the song has it', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await page.goto(PAGES['chords']);
+    await expect(page.getByText('Über die Wiesen')).toBeVisible();
+    const card = page.locator('app-held-chord');
+
+    for (const n of [48, 64, 67]) await send(page, [0x90, n, 80]); // C E G
+    await expect(card.getByText('C', { exact: true })).toBeVisible();
+    await expect(card.getByText('im Lied')).toBeVisible();
+    await expect(card.getByRole('img', { name: 'Klavier C: C3 E4 G4' })).toBeVisible();
+    for (const n of [48, 64, 67]) await send(page, [0x80, n, 0]);
+
+    for (const n of [58, 62, 65]) await send(page, [0x90, n, 80]); // Bb D F
+    await expect(card.getByText('A#', { exact: true })).toBeVisible();
+    await expect(card.getByText('nicht im Lied')).toBeVisible();
+    for (const n of [58, 62, 65]) await send(page, [0x80, n, 0]);
+    await expect(card.locator('.card')).toHaveCount(0, { timeout: 5000 }); // gone a moment after letting go
+  });
 });

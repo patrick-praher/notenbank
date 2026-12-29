@@ -16,7 +16,8 @@ import { Band } from '../shared/band';
 import { tuningInfo, TUNINGS } from './tunings';
 import { actionForKey } from '../viewer/navigation';
 import { ViewerSettings } from '../viewer/viewer-settings';
-import { Accidentals, suggestCapo } from './chord';
+import { Accidentals, spellingOfKey, suggestCapo } from './chord';
+import { HeldChordCard } from './held-chord';
 import { DEFAULT_PIECE_VIEW, PieceView, PieceViewStore, Preferences, samePieceView } from '../shared/view-settings';
 import { parseChordPro, Song } from './chordpro';
 import { playback } from './playback';
@@ -43,7 +44,7 @@ import { MidiInput } from '../shared/midi';
   imports: [
     RouterLink, MatButtonModule, MatButtonToggleModule, MatIconModule, MatMenuModule, MatProgressBarModule,
     MatSnackBarModule, MatTooltipModule, SongView, ChordPanel, SetlistBar, AddToSetlist,
-    MetronomePanel, MetronomeIndicator, AutoScrollBar, PlayAlong,
+    MetronomePanel, MetronomeIndicator, AutoScrollBar, PlayAlong, HeldChordCard,
   ],
   providers: [Metronome, AutoScroll],
   templateUrl: './chord-viewer.html',
@@ -64,7 +65,12 @@ export class ChordViewer {
   private readonly store = inject(PieceViewStore);
   readonly prefs = inject(Preferences);
   private readonly viewerSettings = inject(ViewerSettings);
-  private readonly midiTurns = inject(MidiInput).turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
+  private readonly midi = inject(MidiInput);
+  /** the MIDI piano is on: show the chord played on it (#101) */
+  readonly midiReady = computed(() => this.midi.state() === 'ready');
+  readonly flats = computed(() => spellingOfKey(this.playback()?.soundingKey) === 'flat'
+    || !!this.playback()?.pianoChords.some((c) => /^[A-G]b/.test(c)));
+  private readonly midiTurns = this.midi.turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
 
   /** Route parameter */
   readonly id = input.required<string>();
