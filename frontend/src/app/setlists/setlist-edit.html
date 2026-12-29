@@ -43,6 +43,7 @@
     <ol class="entries" cdkDropList [cdkDropListDisabled]="ro" (cdkDropListDropped)="drop($event)" i18n-aria-label aria-label="Stücke der Setlist">
       @for (e of s.entries; track e.id; let i = $index; let last = $last) {
         <li class="entry" cdkDrag cdkDragLockAxis="y" [cdkDragData]="e">
+          @if (bar(e.piece); as b) { <span class="colour-bar" [style.background]="b" aria-hidden="true"></span> }
           <div class="placeholder" *cdkDragPlaceholder></div>
           @if (!ro) {
             <button mat-icon-button type="button" class="handle" cdkDragHandle i18n-aria-label aria-label="Verschieben (ziehen), Pfeiltasten: eine Stelle"

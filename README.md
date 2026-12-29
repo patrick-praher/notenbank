@@ -15,6 +15,8 @@ Self-hosted sheet music and guitar chord/tab reader, optimised for Android table
   used for faceted search; favourites, recently played and saved searches. The search also finds
   words anywhere on the pages: from the PDF's text, or recognized (OCR, German and English) on
   scans and photos, which also suggests title and credits from a scanned first page.
+- **Nord look** ([nordtheme.com](https://www.nordtheme.com)): light and dark mode, calm or colourful;
+  genres and tags can get an Aurora colour, shown as a bar beside their pieces.
 - **Find music** in open archives: pieces from the [Mutopia Project](https://www.mutopiaproject.org)
   (public domain or Creative Commons) are imported with one tap, with title, composer, source and
   licence; [IMSLP](https://imslp.org) works are linked, so you download a file that is public domain

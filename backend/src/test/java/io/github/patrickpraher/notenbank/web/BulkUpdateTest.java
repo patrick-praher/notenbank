@@ -43,6 +43,9 @@ class BulkUpdateTest {
                 .body("genres", contains("jazz"))
                 .body("artists", contains("Eva Koch"))
                 .body("tags", contains("Hochzeit"));
+        // the list has the tags too: the library colours pieces by them
+        given().queryParam("q", "Bulk A").get("/api/v1/pieces").then()
+                .body("items.find { it.id == '" + a + "' }.tags", contains("Probe", "Hochzeit"));
 
         // nothing left to change
         given().contentType(ContentType.JSON).body(Map.of("pieceIds", List.of(a, b), "addGenres", List.of("JAZZ")))

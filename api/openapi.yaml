@@ -1376,6 +1376,7 @@ components:
         composers: { type: array, items: { type: string } }
         year: { type: integer, format: int32 }
         genres: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
         instruments: { type: array, items: { $ref: '#/components/schemas/Instrument' } }
         key: { type: string }
         firstFileId:
@@ -1587,7 +1588,25 @@ components:
           type: array
           maxItems: 20
           items: { $ref: '#/components/schemas/SearchLink' }
+        labelColors:
+          description: Colours chosen for genres and tags; pieces show them as a bar at their left edge
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/LabelColor' }
         updatedAt: { type: string, format: date-time, readOnly: true, description: Empty when never saved }
+
+    LabelColor:
+      type: object
+      required: [kind, name, color]
+      properties:
+        kind: { type: string, enum: [GENRE, TAG], description: Whether name is a genre or a tag }
+        name: { type: string, minLength: 1, maxLength: 100, description: 'The genre or tag, compared without case' }
+        color: { $ref: '#/components/schemas/AuroraColor' }
+
+    AuroraColor:
+      description: 'The five Aurora colours of the Nord theme (nordtheme.com): nord11 red, nord12 orange, nord13 yellow, nord14 green, nord15 purple'
+      type: string
+      enum: [RED, ORANGE, YELLOW, GREEN, PURPLE]
 
     SearchLink:
       type: object

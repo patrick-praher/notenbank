@@ -3,6 +3,7 @@ package io.github.patrickpraher.notenbank.service;
 import io.github.patrickpraher.notenbank.api.model.Bookmark;
 import io.github.patrickpraher.notenbank.api.model.Crop;
 import io.github.patrickpraher.notenbank.api.model.DisplayMode;
+import io.github.patrickpraher.notenbank.api.model.LabelColor;
 import io.github.patrickpraher.notenbank.api.model.LinkPoint;
 import io.github.patrickpraher.notenbank.api.model.PageRotation;
 import io.github.patrickpraher.notenbank.api.model.PieceSettings;
@@ -22,7 +23,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
@@ -105,6 +108,7 @@ public class SettingsService {
         e.easyF = in.getEasyF();
         e.searchLinks = toJson(in.getSearchLinks() == null ? null : in.getSearchLinks().stream()
                 .map(l -> new SearchLink().name(l.getName().strip()).url(l.getUrl().strip())).toList());
+        e.labelColors = toJson(in.getLabelColors() == null ? null : labelColors(in.getLabelColors()));
         e.updatedAt = Instant.now();
         e.persist();
         return toApi(e);
@@ -129,6 +133,21 @@ public class SettingsService {
                 .updatedAt(e.updatedAt.atOffset(ZoneOffset.UTC));
     }
 
+    /** Trimmed, and one colour per genre or tag (the last one wins, case ignored). */
+    static List<LabelColor> labelColors(List<LabelColor> in) {
+        Map<String, LabelColor> byLabel = new LinkedHashMap<>();
+        for (LabelColor c : in) {
+            String name = c.getName().strip();
+            if (name.isEmpty()) {
+                throw new BadRequestException("A genre or tag needs a name");
+            }
+            String key = c.getKind() + ":" + name.toLowerCase(Locale.ROOT);
+            byLabel.remove(key);
+            byLabel.put(key, new LabelColor().kind(c.getKind()).name(name).color(c.getColor()));
+        }
+        return List.copyOf(byLabel.values());
+    }
+
     public UserPreferences toApi(UserPreferencesEntity e) {
         return new UserPreferences()
                 .displayMode(e.displayMode == null ? null : DisplayMode.fromValue(e.displayMode))
@@ -139,6 +158,7 @@ public class SettingsService {
                 .leftHanded(e.leftHanded)
                 .easyF(e.easyF)
                 .searchLinks(fromJson(e.searchLinks, new TypeReference<List<SearchLink>>() { }))
+                .labelColors(fromJson(e.labelColors, new TypeReference<List<LabelColor>>() { }))
                 .updatedAt(e.updatedAt.atOffset(ZoneOffset.UTC));
     }
 

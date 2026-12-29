@@ -46,6 +46,7 @@
         <mat-icon>{{ c.code === palette() ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> {{ c.label }}
       </button>
     }
+    <button mat-menu-item (click)="openLabelColours()"><mat-icon>palette</mat-icon> <ng-container i18n>Farben für Genres &amp; Tags …</ng-container></button>
     <div class="menu-info" i18n>Bibliothek</div>
     <a mat-menu-item href="/api/v1/library/export" download><mat-icon>download</mat-icon> <ng-container i18n>Sicherung herunterladen (ZIP)</ng-container></a>
     <button mat-menu-item (click)="backupInput.click()" [disabled]="restoring()"><mat-icon>upload</mat-icon> <ng-container i18n>Sicherung einspielen …</ng-container></button>
