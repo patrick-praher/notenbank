@@ -130,7 +130,7 @@ export class MetronomePanel {
   `,
   styles: `
     :host { position: absolute; left: 12px; bottom: 8px; z-index: 2; }
-    button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .7);
+    button { width: 48px; height: 48px; border-radius: 8px; border: 2px solid rgba(255, 255, 255, .7);
       background: rgba(0, 0, 0, .55); color: white; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
     // two identical animations: switching between them restarts the flash on every beat
     .a { animation: flash-a 250ms ease-out; }

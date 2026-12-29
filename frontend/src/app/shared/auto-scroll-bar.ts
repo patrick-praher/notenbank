@@ -21,7 +21,7 @@ import { AutoScroll, formatDuration } from './auto-scroll';
   `,
   styles: `
     :host { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; }
-    .pill { display: flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: 28px;
+    .pill { display: flex; align-items: center; gap: 2px; padding: 0 4px; border-radius: 12px;
       background: var(--mat-sys-inverse-surface); color: var(--mat-sys-inverse-on-surface);
       --mat-icon-button-icon-color: var(--mat-sys-inverse-on-surface); box-shadow: var(--mat-sys-level2); }
     .time { min-width: 3.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 500; }

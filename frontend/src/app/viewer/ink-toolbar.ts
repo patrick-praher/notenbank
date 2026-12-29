@@ -59,7 +59,7 @@ import { COLORS, HIGHLIGHT_COLORS, STAMPS, Tool } from './annotations';
   `,
   styles: `
     :host { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 16px); }
-    .bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 28px; overflow-x: auto;
+    .bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 12px; overflow-x: auto;
       background: var(--mat-sys-surface-container-high); box-shadow: var(--mat-sys-level3); }
     .on { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
     .stamp { min-width: 48px; height: 48px; font-family: 'Times New Roman', serif; font-style: italic; font-weight: 700; font-size: 18px; }

@@ -71,7 +71,15 @@ html {
     outline-variant: ld(#c8d0dc, $nord3),
   ));
   // tablet: every touch target at least 48 px (NFR-2); toggles default to 40 px
-  @include mat.button-toggle-overrides((height: 48px));
+  @include mat.button-toggle-overrides((height: 48px, shape: 8px));
+  // boxy instead of round: buttons, icon buttons, chips and the floating buttons get small corners
+  @include mat.button-overrides((
+    filled-container-shape: 8px, outlined-container-shape: 8px, protected-container-shape: 8px,
+    text-container-shape: 8px, tonal-container-shape: 8px,
+  ));
+  @include mat.icon-button-overrides((container-shape: 8px));
+  @include mat.fab-overrides((container-shape: 12px, extended-container-shape: 12px, small-container-shape: 8px));
+  @include mat.chips-overrides((container-shape-radius: 8px));
 
   // colours of the app's own parts, shared by light and dark
   --nb-star: #{ld($nord12, $nord13)};
@@ -98,7 +106,6 @@ html {
     ));
     --nb-bar: #{ld(#44648c, #3d5f7f)};
     --nb-star: #{$nord12};
-    --nb-type-sheet: #{$nord10};
     --nb-type-chords: #{$nord14};
   }
 }
