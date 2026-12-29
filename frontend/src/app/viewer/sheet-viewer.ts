@@ -49,6 +49,9 @@ import { PageBox } from './annotations';
 import { InkLayer } from './ink-layer';
 import { InkToolbar } from './ink-toolbar';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MidiInput } from '../shared/midi';
+
 @Component({
   selector: 'app-sheet-viewer',
   imports: [
@@ -74,6 +77,7 @@ export class SheetViewer {
   readonly settings = inject(ViewerSettings);
   readonly prefs = inject(Preferences);
   private readonly store = inject(PieceViewStore);
+  private readonly midiTurns = inject(MidiInput).turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
   /** this user's settings for the open piece (server, #16) */
   readonly pieceView = signal<PieceView>(DEFAULT_PIECE_VIEW);
   private pieceViewId?: string;
@@ -438,6 +442,11 @@ export class SheetViewer {
     if (!action) return;
     event.preventDefault();
     if (event.repeat) return; // a held pedal must not race through the piece
+    this.pedal(action);
+  }
+
+  /** A page-turn pedal, a key or the MIDI piano (#99) */
+  pedal(action: 'next' | 'prev'): void {
     // while scrolling by itself, "next" pauses and resumes
     if (this.autoScroll.state() !== 'off' && action === 'next') {
       this.toggleAutoScrollPause();
