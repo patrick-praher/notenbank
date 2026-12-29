@@ -32,11 +32,15 @@
       <button mat-button class="speed" [class.on]="speed() === s" (click)="setSpeed(s)" [attr.aria-pressed]="speed() === s">{{ s * 100 }} %</button>
     }
   </div>
+  <button mat-icon-button class="follow" [class.on]="following()" (click)="toggleFollow()" [disabled]="loading() || !!error()"
+          [attr.aria-pressed]="following()" [attr.aria-label]="followLabel()" [matTooltip]="followLabel()">
+    <mat-icon>piano</mat-icon>
+  </button>
   <app-add-to-setlist [pieceIds]="[id()]" [iconOnly]="true" />
 </header>
 
 @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-<div class="scroller">
+<div class="scroller" [class.wrong]="wrongNote()">
   <div #score class="score"></div>
 </div>

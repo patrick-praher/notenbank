@@ -25,6 +25,9 @@ const SPEEDS = [0.5, 0.75, 1, 1.25];
  */
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MidiInput } from '../shared/midi';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ScoreFollower } from './follow';
 
 @Component({
   selector: 'app-score-viewer',
@@ -37,7 +40,12 @@ export class ScoreViewer {
   private readonly api = inject(PiecesService);
   private readonly store = inject(PieceViewStore);
   readonly play = inject(SetlistPlay);
-  private readonly midiTurns = inject(MidiInput).turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
+  private readonly midi = inject(MidiInput);
+  private readonly dialog = inject(MatDialog);
+  private readonly snack = inject(MatSnackBar);
+  private readonly midiTurns = this.midi.turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
+  private readonly midiNotes = this.midi.messages.pipe(takeUntilDestroyed())
+    .subscribe((m) => { if (m.type === 'noteon') this.onPlayed(m.note); });
 
   readonly id = input.required<string>();
   readonly setlist = input<string>();
@@ -59,6 +67,14 @@ export class ScoreViewer {
   readonly toSetlist = $localize`Zur Setlist`;
   readonly toPiece = $localize`Zum Stück`;
   readonly playLabel = $localize`Abspielen`;
+  /** the cursor follows what is played on the MIDI piano (#100) */
+  readonly following = signal(false);
+  /** a moment of red around the score after a wrong note */
+  readonly wrongNote = signal(false);
+  readonly followLabel = computed(() => (this.following() ? $localize`Mitspielen beenden` : $localize`Mitspielen mit dem MIDI-Klavier`));
+  private follower?: ScoreFollower;
+  private cursorAt = 0;
+  private wrongTimer?: ReturnType<typeof setTimeout>;
   readonly stopLabel = $localize`Anhalten`;
 
   private osmd?: OpenSheetMusicDisplay;
@@ -214,7 +230,61 @@ export class ScoreViewer {
 
   private currentOut?: GainNode;
 
+  // ---- following the MIDI piano (#100) ------------------------------------------------
+
+  /** Starts or ends following; without a connected piano its settings open. */
+  async toggleFollow(): Promise<void> {
+    if (this.following()) {
+      this.stop();
+      return;
+    }
+    if (this.midi.state() !== 'ready') {
+      const { MidiDialog } = await import('../shared/midi-dialog');
+      this.dialog.open(MidiDialog, { autoFocus: false });
+      return;
+    }
+    const osmd = this.osmd;
+    if (!osmd?.Sheet) return;
+    this.stop();
+    const events = this.events();
+    this.follower = new ScoreFollower(events.map((e) => e.notes.map((n) => n.midi)));
+    osmd.cursor.reset();
+    osmd.cursor.show();
+    this.cursorAt = 0;
+    this.moveCursor(this.follower.index);
+    this.following.set(true);
+  }
+
+  private onPlayed(note: number): void {
+    const follower = this.follower;
+    if (!this.following() || !follower) return;
+    const r = follower.play(note);
+    if (r.wrong) {
+      this.wrongNote.set(true);
+      clearTimeout(this.wrongTimer);
+      this.wrongTimer = setTimeout(() => this.wrongNote.set(false), 350);
+    }
+    if (r.finished) {
+      this.stop();
+      this.snack.open($localize`Bis zum Ende gespielt – schön!`, undefined, { duration: 3000 });
+      return;
+    }
+    if (r.moved) this.moveCursor(r.index);
+  }
+
+  /** Moves the cursor on to a step (it only goes forward); OSMD scrolls it into view. */
+  private moveCursor(step: number): void {
+    const cursor = this.osmd?.cursor;
+    if (!cursor) return;
+    while (this.cursorAt < step && !cursor.Iterator.EndReached) {
+      cursor.next();
+      this.cursorAt++;
+    }
+  }
+
   stop(out: GainNode | undefined = this.currentOut): void {
+    this.following.set(false);
+    this.follower = undefined;
     this.timers.forEach(clearTimeout);
     this.timers = [];
     if (out) {
