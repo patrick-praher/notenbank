@@ -132,3 +132,7 @@
 /* colourful Nord: the placeholder of a chord sheet in its colour (the variable exists only there) */
 .card.chords .thumb mat-icon { color: var(--nb-type-chords, var(--mat-sys-outline)); }
 
+
+/* colours of genres and tags: a bar along the left edge */
+.card, .row { position: relative; }
+.colour-bar { position: absolute; top: 0; bottom: 0; left: 0; width: 6px; z-index: 1; pointer-events: none; }

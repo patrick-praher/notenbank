@@ -36,6 +36,9 @@ public class UserPreferencesEntity extends PanacheEntityBase {
     /** JSON array of SearchLink (#88) */
     @Column(name = "search_links", columnDefinition = "text")
     public String searchLinks;
+    /** JSON array of LabelColor: colours of genres and tags */
+    @Column(name = "label_colors", columnDefinition = "text")
+    public String labelColors;
 
     @Column(name = "updated_at", nullable = false)
     public Instant updatedAt;

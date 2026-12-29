@@ -25,6 +25,8 @@ import { thumbnailUrl } from '../shared/urls';
 import { INSTRUMENT_LABELS, SORT_LABELS, TYPE_LABELS } from '../shared/labels';
 import { Auth } from '../auth/auth';
 import { BulkEdit } from './bulk-edit';
+import { Preferences } from '../shared/view-settings';
+import { barBackground, colourIndex, pieceColours } from '../shared/label-colors';
 import { AddToSetlist } from '../setlists/add-to-setlist';
 
 /** Holding a card this long starts selecting */
@@ -75,6 +77,9 @@ export class Library {
   private readonly collectionsApi = inject(CollectionsService);
   private readonly dialog = inject(MatDialog);
   readonly offline = inject(OfflineStore);
+  private readonly prefs = inject(Preferences);
+  /** the colours chosen for genres and tags, looked up per piece */
+  private readonly colours = computed(() => colourIndex(this.prefs.value().labelColors));
   readonly auth = inject(Auth);
   /** the pieces kept on this device (#28); switched on by itself when the server cannot be reached */
   readonly offlineOnly = signal(false);
@@ -462,6 +467,11 @@ export class Library {
   open(p: PieceSummary): string[] {
     if (p.type === PieceType.CHORD_SHEET) return ['/pieces', p.id, 'chords'];
     return p.firstFileId ? ['/pieces', p.id, 'play'] : ['/pieces', p.id];
+  }
+
+  /** The bar at the left edge in the colours of its genres and tags; null without colours */
+  bar(p: PieceSummary): string | null {
+    return barBackground(pieceColours(this.colours(), p));
   }
 
   thumb(p: PieceSummary): string | undefined {

@@ -40,3 +40,7 @@ small { color: var(--mat-sys-on-surface-variant); white-space: nowrap; overflow:
 
 /* sharing (#34) */
 .summary mat-icon.shared { font-size: 18px; width: 18px; height: 18px; vertical-align: -4px; }
+
+/* colours of genres and tags: a bar along the left edge */
+.entry { position: relative; }
+.colour-bar { position: absolute; top: 6px; bottom: 6px; left: 0; width: 6px; border-radius: 3px; pointer-events: none; }

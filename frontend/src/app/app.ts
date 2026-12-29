@@ -13,6 +13,8 @@ import { Auth } from './auth/auth';
 import { AppUpdate } from './shared/app-update';
 import { currentLanguage, Language, LANGUAGES, switchLanguage } from './shared/language';
 import { Palette, readPalette, readTheme, savePalette, saveTheme, Theme } from './shared/theme';
+import { Preferences } from './shared/view-settings';
+import { FacetsService } from './api/api/facets.service';
 
 @Component({
   selector: 'app-root',
@@ -84,6 +86,24 @@ export class App {
   async openBand(): Promise<void> {
     const { BandDialog } = await import('./band/band-dialog');
     this.dialog.open(BandDialog, { autoFocus: false, width: 'min(420px, 95vw)' });
+  }
+
+  private readonly prefs = inject(Preferences);
+  private readonly facets = inject(FacetsService);
+
+  /** Gives genres and tags an Aurora colour, shown as a bar beside the pieces */
+  async openLabelColours(): Promise<void> {
+    const [{ LabelColorsDialog }, facets] = await Promise.all([
+      import('./shared/label-colors-dialog'),
+      firstValueFrom(this.facets.getFacets()).catch(() => undefined),
+    ]);
+    const data = {
+      genres: facets?.genres.map((f) => f.value) ?? [],
+      tags: facets?.tags.map((f) => f.value) ?? [],
+      colours: this.prefs.value().labelColors,
+    };
+    const colours = await firstValueFrom(this.dialog.open(LabelColorsDialog, { data, autoFocus: false }).afterClosed());
+    if (colours) this.prefs.update({ labelColors: colours });
   }
 
   async openTuner(): Promise<void> {

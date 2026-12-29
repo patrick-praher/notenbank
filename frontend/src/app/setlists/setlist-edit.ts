@@ -40,6 +40,9 @@ export function toInput(s: Setlist): SetlistInput {
  * One setlist: rename, date, reorder by dragging the handle (touch and mouse), notes per entry,
  * add pieces by search, remove, and play from any entry. Every change is saved at once.
  */
+import { Preferences } from '../shared/view-settings';
+import { barBackground, colourIndex, pieceColours } from '../shared/label-colors';
+
 @Component({
   selector: 'app-setlist-edit',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +71,13 @@ export class SetlistEdit {
   readonly setlist = signal<Setlist | undefined>(undefined);
   private readonly auth = inject(Auth);
   private readonly dialog = inject(MatDialog);
+  private readonly prefs = inject(Preferences);
+  private readonly colours = computed(() => colourIndex(this.prefs.value().labelColors));
+
+  /** The bar at the left edge in the colours of its genres and tags; null without colours */
+  bar(p: PieceSummary): string | null {
+    return barBackground(pieceColours(this.colours(), p));
+  }
   /** Shared with the user to view only (#34) */
   readonly readOnly = computed(() => this.setlist()?.access === Access.VIEW);
   readonly isOwner = computed(() => (this.setlist()?.access ?? Access.OWNER) === Access.OWNER);

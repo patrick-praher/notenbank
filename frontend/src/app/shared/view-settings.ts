@@ -12,6 +12,7 @@ import { Bookmark } from '../api/model/bookmark';
 import { LinkPoint } from '../api/model/linkPoint';
 import { PageRotation } from '../api/model/pageRotation';
 import { SearchLink } from '../api/model/searchLink';
+import { LabelColor } from '../api/model/labelColor';
 import { UserPreferences, UserPreferencesDiagramsEnum } from '../api/model/userPreferences';
 import type { Accidentals } from '../chords/chord';
 import type { DisplayMode } from '../viewer/navigation';
@@ -33,11 +34,13 @@ export interface Prefs {
   easyF: boolean;
   /** own search sites, opened in the browser (#88) */
   searchLinks: SearchLink[];
+  /** Aurora colours of genres and tags, shown as a bar beside the pieces */
+  labelColors: LabelColor[];
 }
 
 export const DEFAULT_PREFS: Prefs = {
   displayMode: 'auto', autoFullscreen: true, chordFontSize: 1.2, chordColumns: 1, diagrams: 'off', largeDiagrams: false,
-  nightMode: false, leftHanded: false, easyF: true, searchLinks: [],
+  nightMode: false, leftHanded: false, easyF: true, searchLinks: [], labelColors: [],
 };
 
 /** Margins cut off every page, as parts of the page width/height */
@@ -97,6 +100,7 @@ export function prefsFromApi(p: UserPreferences): Prefs {
     leftHanded: p.leftHanded ?? DEFAULT_PREFS.leftHanded,
     easyF: p.easyF ?? DEFAULT_PREFS.easyF,
     searchLinks: p.searchLinks ?? [],
+    labelColors: p.labelColors ?? [],
   };
 }
 
@@ -112,6 +116,7 @@ export function prefsToApi(p: Prefs): UserPreferences {
     leftHanded: p.leftHanded,
     easyF: p.easyF,
     searchLinks: p.searchLinks,
+    labelColors: p.labelColors,
   };
 }
 

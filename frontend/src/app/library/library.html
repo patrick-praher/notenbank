@@ -328,6 +328,7 @@
            (pointerdown)="onCardDown($event, p)" (pointermove)="onCardMove($event)" (pointerup)="cancelPress()"
            (pointercancel)="cancelPress()" (pointerleave)="cancelPress()" (contextmenu)="onCardContext($event, p)"
            [attr.aria-pressed]="selecting() ? isSelected(p) : null">
+          @if (bar(p); as b) { <span class="colour-bar" [style.background]="b" aria-hidden="true"></span> }
           <div class="thumb">
             @if (thumb(p); as src) {
               <img [src]="src" [alt]="p.title" loading="lazy" />
@@ -361,6 +362,7 @@
            (pointerdown)="onCardDown($event, p)" (pointermove)="onCardMove($event)" (pointerup)="cancelPress()"
            (pointercancel)="cancelPress()" (pointerleave)="cancelPress()" (contextmenu)="onCardContext($event, p)"
            [attr.aria-pressed]="selecting() ? isSelected(p) : null">
+          @if (bar(p); as b) { <span class="colour-bar" [style.background]="b" aria-hidden="true"></span> }
           @if (selecting()) {
             <mat-icon>{{ isSelected(p) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
           } @else {

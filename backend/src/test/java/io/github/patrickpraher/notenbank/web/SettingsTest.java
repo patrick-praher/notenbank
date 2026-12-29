@@ -134,4 +134,26 @@ class SettingsTest {
                 .put("/api/v1/me/preferences").then().statusCode(200);
         given().get("/api/v1/me/preferences").then().statusCode(200).body("searchLinks", nullValue());
     }
+
+    @Test
+    void labelColors() {
+        given().contentType(ContentType.JSON).body(Map.of("labelColors", List.of(
+                        Map.of("kind", "GENRE", "name", " Rock ", "color", "RED"),
+                        Map.of("kind", "TAG", "name", "Hochzeit", "color", "YELLOW"),
+                        Map.of("kind", "GENRE", "name", "rock", "color", "GREEN"))))
+                .put("/api/v1/me/preferences").then().statusCode(200)
+                // trimmed, one colour per genre: the last one wins
+                .body("labelColors", hasSize(2))
+                .body("labelColors[0].kind", is("TAG")).body("labelColors[0].name", is("Hochzeit")).body("labelColors[0].color", is("YELLOW"))
+                .body("labelColors[1].name", is("rock")).body("labelColors[1].color", is("GREEN"));
+        given().get("/api/v1/me/preferences").then().statusCode(200).body("labelColors", hasSize(2));
+
+        // only the five Aurora colours, and a name is needed
+        given().contentType(ContentType.JSON).body(Map.of("labelColors", List.of(Map.of("kind", "GENRE", "name", "Pop", "color", "BLUE"))))
+                .put("/api/v1/me/preferences").then().statusCode(400);
+        given().contentType(ContentType.JSON).body(Map.of("labelColors", List.of(Map.of("kind", "GENRE", "name", " ", "color", "RED"))))
+                .put("/api/v1/me/preferences").then().statusCode(400);
+        given().contentType(ContentType.JSON).body(Map.of("labelColors", List.of()))
+                .put("/api/v1/me/preferences").then().statusCode(200);
+    }
 }

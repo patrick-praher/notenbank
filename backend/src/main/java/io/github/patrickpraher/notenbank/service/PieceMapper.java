@@ -85,6 +85,7 @@ public final class PieceMapper {
         s.setComposers(e.names(CreditRole.COMPOSER));
         s.setYear(e.year);
         s.setGenres(new ArrayList<>(e.genres));
+        s.setTags(new ArrayList<>(e.tags));
         s.setInstruments(new ArrayList<>(e.instruments));
         s.setKey(e.key);
         if (!e.files.isEmpty()) {
