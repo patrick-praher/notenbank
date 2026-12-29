@@ -171,7 +171,7 @@
       @if (recentOpen()) {
       <div class="recent-row" id="recent-row">
         @for (p of recent(); track p.id) {
-          <a class="recent-card" [class.chords]="p.type === 'CHORD_SHEET'" [routerLink]="open(p)" [attr.title]="p.title">
+          <a class="recent-card" [routerLink]="open(p)" [attr.title]="p.title">
             <div class="recent-thumb">
               @if (thumb(p); as src) {
                 <img [src]="src" alt="" loading="lazy" />
@@ -263,7 +263,7 @@
     <div class="list">
       @for (p of shown(); track p.id) {
         <div class="row-wrap" [class.selected]="isSelected(p)">
-        <a class="row" [class.chords]="p.type === 'CHORD_SHEET'" [routerLink]="selecting() ? null : open(p)" (click)="onCardClick($event, p)"
+        <a class="row" [routerLink]="selecting() ? null : open(p)" (click)="onCardClick($event, p)"
            [attr.tabindex]="selecting() ? 0 : null" [attr.role]="selecting() ? 'button' : null"
            (keydown.enter)="onCardKey($event, p)" (keydown.space)="onCardKey($event, p)"
            (pointerdown)="onCardDown($event, p)" (pointermove)="onCardMove($event)" (pointerup)="cancelPress()"

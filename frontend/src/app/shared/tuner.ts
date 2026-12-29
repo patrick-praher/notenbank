@@ -109,7 +109,7 @@ type State = 'starting' | 'listening' | 'denied' | 'unsupported';
     .hz, .hint { font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface-variant); }
     .hint { margin-top: 24px; text-align: center; }
     .strings { display: flex; gap: 8px; }
-    .string { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; font-weight: 600;
+    .string { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px; font-weight: 600;
       border: 2px solid var(--mat-sys-outline-variant); color: var(--mat-sys-on-surface-variant); }
     .string.on { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); }
     .string.in-tune { background: var(--nb-good); border-color: var(--nb-good); color: var(--mat-sys-surface); }

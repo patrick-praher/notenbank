@@ -17,7 +17,7 @@ main { flex: 1; overflow: auto; }
   .offline { padding: 4px 8px; margin-right: 4px; }
 }
 
-.offline { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; padding: 4px 12px; border-radius: 16px;
+.offline { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; padding: 4px 12px; border-radius: 8px;
   background: var(--mat-sys-tertiary-container); color: var(--mat-sys-on-tertiary-container); font: var(--mat-sys-label-large); }
 
 .band-on { color: var(--mat-sys-primary); background: var(--mat-sys-secondary-container); }

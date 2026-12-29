@@ -7,7 +7,7 @@
 .search { flex: 1; min-width: 0; }
 .add { height: 56px; flex: none; }
 .view-row { display: flex; gap: 8px; align-items: center; flex: 1 1 auto; min-width: 0; }
-.view-menu, .filter-toggle { min-height: 48px; border-radius: 24px; flex: none;
+.view-menu, .filter-toggle { min-height: 48px; border-radius: 8px; flex: none;
   &.on { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); border-color: transparent; } }
 .view-menu { flex: 0 1 auto; min-width: 0; max-width: 260px; padding-right: 8px;
   ::ng-deep .mdc-button__label { display: flex; align-items: center; min-width: 0; overflow: hidden; }
@@ -82,7 +82,7 @@
 
 .upload-status { margin: 4px 0 0; font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
 
-.selection-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 4px 8px; border-radius: 28px;
+.selection-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; padding: 4px 8px; border-radius: 12px;
   background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container);
   position: sticky; top: 0; z-index: 3; .spacer { flex: 1; } }
 .selection-count { font: var(--mat-sys-title-small); }
@@ -92,7 +92,7 @@
 .row-wrap.selected { background: var(--mat-sys-secondary-container); }
 .card, .row { -webkit-touch-callout: none; user-select: none; }
 
-.chip { min-height: 48px; border-radius: 24px; }
+.chip { min-height: 48px; border-radius: 8px; }
 .chip.on { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); border-color: transparent; }
 
 .fav mat-icon { color: var(--mat-sys-outline); }
@@ -125,8 +125,5 @@
 .sub.owner { color: var(--mat-sys-primary); }
 .row .title mat-icon.shared { font-size: 18px; width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; color: var(--mat-sys-primary); }
 
-/* colourful Nord: a stripe in the colour of the kind of piece (the variables exist only there) */
-.card, .row, .recent-card { --nb-type: var(--nb-type-sheet); &.chords { --nb-type: var(--nb-type-chords); } }
-.meta { box-shadow: inset 0 4px 0 var(--nb-type, transparent); }
-.row, .recent-card { box-shadow: inset 4px 0 0 var(--nb-type, transparent); }
-.card.chords .thumb mat-icon { color: var(--nb-type, var(--mat-sys-outline)); }
+/* colourful Nord: the placeholder of a chord sheet in its colour (the variable exists only there) */
+.card.chords .thumb mat-icon { color: var(--nb-type-chords, var(--mat-sys-outline)); }

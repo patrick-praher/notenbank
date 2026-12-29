@@ -34,7 +34,7 @@ import { Band } from '../shared/band';
     .now { margin: 0; text-align: center; font-size: 1.1rem; display: flex; flex-direction: column; gap: 4px; }
     .now span { color: var(--mat-sys-on-surface-variant); }
     .buttons { flex: 1; display: flex; flex-direction: column; gap: 16px; }
-    .turn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 24px;
+    .turn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; border: 0; border-radius: 12px;
       font-family: inherit; font-size: 1.6rem; font-weight: 600; cursor: pointer; touch-action: manipulation;
       background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface); }
     .turn.next { flex: 2; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }

@@ -11,7 +11,7 @@
     .spacer { display: none; }
     .break { display: block; flex-basis: 100%; height: 0; } }
   .action { min-width: 48px; padding: 0 12px; .label { display: none; } mat-icon { margin: 0; } }
-  .save { position: fixed; right: 16px; bottom: 16px; z-index: 5; height: 56px; border-radius: 16px;
+  .save { position: fixed; right: 16px; bottom: 16px; z-index: 5; height: 56px; border-radius: 12px;
           box-shadow: var(--mat-sys-level3); }
   .save:disabled { display: none; } // appears once there is something to save
 }
