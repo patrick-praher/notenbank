@@ -12,6 +12,7 @@ main { flex: 1; overflow: auto; }
 @media (max-width: 600px) {
   .toolbar { padding: 0 4px 0 12px; gap: 0; }
   .brand-name, .user-name { display: none; }
+  .brand { min-width: 48px; justify-content: center; }
   .nav { margin-left: 8px; gap: 0; a { padding: 0 10px; min-width: 0; } }
   .user { min-width: 48px; padding: 0 12px; mat-icon { margin: 0; } }
   .offline { padding: 4px 8px; margin-right: 4px; }

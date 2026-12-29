@@ -17,6 +17,9 @@
 .select { min-height: 48px; }
 .filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; border-radius: 10px;
   background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); font: var(--mat-sys-label-small); }
+.drawer-toggle { display: none; position: relative; flex: none;
+  &.on { background: var(--mat-sys-secondary-container); color: var(--mat-sys-on-secondary-container); }
+  .badge { position: absolute; top: 2px; right: 2px; margin: 0; } }
 .filter-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 4px 0 8px; padding: 12px;
   border-radius: 16px; background: var(--mat-sys-surface-container-low); }
 .active-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 8px; }
@@ -29,7 +32,8 @@
   .toolbar { gap: 4px; }
   .search-row { flex-basis: 100%; }
   .add { height: 48px; min-width: 48px; padding: 0 12px; .label { display: none; } mat-icon { margin: 0; } }
-  .view-row { flex-basis: 100%; gap: 4px; }
+  .view-row { display: none; }
+  .drawer-toggle { display: inline-flex; }
   .filter-toggle, .select { min-width: 48px; padding: 0 12px; .label { display: none; } mat-icon { margin: 0; } }
   .filter-count { margin-left: 2px; }
   .filter-panel { grid-template-columns: 1fr 1fr; padding: 8px;
@@ -127,3 +131,4 @@
 
 /* colourful Nord: the placeholder of a chord sheet in its colour (the variable exists only there) */
 .card.chords .thumb mat-icon { color: var(--nb-type-chords, var(--mat-sys-outline)); }
+

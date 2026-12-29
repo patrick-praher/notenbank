@@ -14,6 +14,11 @@
 
       <input #fileInput type="file" hidden multiple accept="application/pdf,image/png,image/jpeg,.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
              (change)="onFilesSelected(fileInput)" />
+      <button mat-icon-button class="drawer-toggle" (click)="drawerOpen.set(true)" [attr.aria-label]="drawerLabel()"
+              aria-haspopup="dialog" [class.on]="drawerCount() > 0">
+        <mat-icon>tune</mat-icon>
+        @if (drawerCount(); as n) { <span class="filter-count badge" aria-hidden="true">{{ n }}</span> }
+      </button>
       <button mat-flat-button class="add" [matMenuTriggerFor]="addMenu" i18n-aria-label aria-label="Hinzufügen">
         <mat-icon>add</mat-icon> <span class="label" i18n>Hinzufügen</span>
       </button>
@@ -95,8 +100,7 @@
   </mat-menu>
 
   @let f = facets();
-  @if (filtersOpen()) {
-    <div class="filter-panel" id="filter-panel">
+  <ng-template #filterFields>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label i18n>Art</mat-label>
           <mat-select [value]="filters().type" (valueChange)="setFilter('type', $event)">
@@ -142,21 +146,109 @@
             }
           </mat-select>
         </mat-form-field>
+  </ng-template>
+  @if (filtersOpen()) {
+    <div class="filter-panel" id="filter-panel">
+      <ng-container [ngTemplateOutlet]="filterFields" />
     </div>
   }
 
-  @if (activeChips().length || searching()) {
+  @if (drawerOpen()) {
+    <div class="drawer-backdrop" (click)="drawerOpen.set(false)" aria-hidden="true"></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" cdkTrapFocus [cdkTrapFocusAutoCapture]="true"
+           (keydown.escape)="$event.stopPropagation(); drawerOpen.set(false)">
+      <header>
+        <h2 id="drawer-title" i18n>Anzeigen &amp; Filter</h2>
+        <button mat-icon-button (click)="drawerOpen.set(false)" i18n-aria-label aria-label="Schließen"><mat-icon>close</mat-icon></button>
+      </header>
+
+      <h3 i18n>Anzeigen</h3>
+      <div class="choices" role="group" i18n-aria-label aria-label="Anzeigen">
+        @for (v of views(); track v) {
+          @let on = !activeCollection() && currentView() === v;
+          <button type="button" class="choice" [class.on]="on" [attr.aria-pressed]="on" (click)="chooseView(v)">
+            <mat-icon>{{ viewIcons[v] }}</mat-icon> <span>{{ viewLabels[v] }}</span>
+          </button>
+        }
+        @for (c of collections(); track c.id) {
+          @let on = activeCollection()?.id === c.id;
+          <div class="choice-row">
+            <button type="button" class="choice" [class.on]="on" [attr.aria-pressed]="on" (click)="applyCollection(c)">
+              <mat-icon>saved_search</mat-icon> <span>{{ c.name }}</span>
+            </button>
+            @if (on) {
+              <button mat-icon-button [matMenuTriggerFor]="collectionMenu" [matMenuTriggerData]="{ c }" [attr.aria-label]="collectionMenuLabel(c.name)">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <h3 i18n>Sortierung</h3>
+      <div class="choices" role="group" i18n-aria-label aria-label="Sortierung">
+        <button type="button" class="choice" [class.on]="!sort()" [attr.aria-pressed]="!sort()" (click)="sort.set(undefined)">
+          <mat-icon>{{ sort() ? 'radio_button_unchecked' : 'radio_button_checked' }}</mat-icon> <span i18n>Automatisch</span>
+        </button>
+        @for (s of sorts; track s) {
+          <button type="button" class="choice" [class.on]="sort() === s" [attr.aria-pressed]="sort() === s" (click)="sort.set(s)">
+            <mat-icon>{{ sort() === s ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> <span>{{ sortLabels[s] }}</span>
+          </button>
+        }
+      </div>
+
+      <h3 i18n>Filter</h3>
+      <div class="drawer-fields"><ng-container [ngTemplateOutlet]="filterFields" /></div>
+
+      <h3 i18n>Darstellung der Liste</h3>
+      <div class="choices two" role="group" i18n-aria-label aria-label="Darstellung der Liste">
+        <button type="button" class="choice" [class.on]="view() === 'grid'" [attr.aria-pressed]="view() === 'grid'" (click)="view.set('grid')">
+          <mat-icon>grid_view</mat-icon> <span i18n>Kacheln</span>
+        </button>
+        <button type="button" class="choice" [class.on]="view() === 'list'" [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">
+          <mat-icon>view_list</mat-icon> <span i18n>Liste</span>
+        </button>
+      </div>
+
+      <h3 i18n>Mehr</h3>
+      <div class="choices">
+        <button type="button" class="choice" (click)="drawerOpen.set(false); startSelecting()" [disabled]="shown().length === 0">
+          <mat-icon>checklist</mat-icon> <span i18n>Stücke auswählen</span>
+        </button>
+        @if (searching() && !activeCollection()) {
+          <button type="button" class="choice" (click)="saveCollection()">
+            <mat-icon>bookmark_add</mat-icon> <span i18n>Suche speichern</span>
+          </button>
+        }
+      </div>
+
+      <footer>
+        <button mat-stroked-button (click)="clearFilters(); sort.set(undefined)" [disabled]="!activeFilterCount() && !query() && !sort() && !offlineOnly()">
+          <mat-icon>filter_alt_off</mat-icon> <ng-container i18n>Zurücksetzen</ng-container>
+        </button>
+        <button mat-flat-button (click)="drawerOpen.set(false)" i18n>Fertig</button>
+      </footer>
+    </aside>
+  }
+
+  @if (activeChips().length || searching() || activeCollection() || currentView() !== 'all') {
     <div class="active-filters" role="toolbar" i18n-aria-label aria-label="Aktive Filter">
+      @if (activeCollection() || currentView() !== 'all') {
+        <button mat-stroked-button class="chip on view-chip" (click)="chooseView('all')" [attr.aria-label]="removeFilterLabel(activeCollection()?.name ?? viewLabels[currentView()])">
+          <mat-icon>{{ activeCollection() ? 'saved_search' : viewIcons[currentView()] }}</mat-icon>
+          {{ activeCollection()?.name ?? viewLabels[currentView()] }} <mat-icon iconPositionEnd>close</mat-icon>
+        </button>
+      }
       @for (c of activeChips(); track c.key) {
         <button mat-stroked-button class="chip on" (click)="setFilter(c.key, undefined)" [attr.aria-label]="removeFilterLabel(c.text)">
           {{ c.text }} <mat-icon iconPositionEnd>close</mat-icon>
         </button>
       }
       @if (searching() && !activeCollection()) {
-        <button mat-button (click)="saveCollection()"><mat-icon>bookmark_add</mat-icon> <ng-container i18n>Suche speichern</ng-container></button>
+        <button mat-button class="wide-only" (click)="saveCollection()"><mat-icon>bookmark_add</mat-icon> <ng-container i18n>Suche speichern</ng-container></button>
       }
       @if (activeFilterCount() || query()) {
-        <button mat-button (click)="clearFilters()"><mat-icon>filter_alt_off</mat-icon> <ng-container i18n>Zurücksetzen</ng-container></button>
+        <button mat-button class="wide-only" (click)="clearFilters()"><mat-icon>filter_alt_off</mat-icon> <ng-container i18n>Zurücksetzen</ng-container></button>
       }
     </div>
   }

@@ -44,11 +44,41 @@ test.describe('phone', () => {
     });
   }
 
-  test('library filters fold out', async ({ page }) => {
+  test('library view, sorting and filters live in a side panel', async ({ page }) => {
     await page.goto(PAGES['library']);
+    await expect(page.locator('.grid').getByText('Marsch in D')).toBeVisible();
+    // one row of controls: search, the panel and add
+    await expect(page.getByRole('button', { name: 'Alle Stücke' })).toBeHidden();
     await expect(page.getByRole('combobox', { name: 'Art' })).toBeHidden();
-    await page.getByRole('button', { name: 'Filter' }).click();
-    await expect(page.getByRole('combobox', { name: 'Art' })).toBeInViewport();
+    await page.getByRole('button', { name: 'Anzeigen & Filter' }).click();
+    const panel = page.getByRole('dialog', { name: 'Anzeigen & Filter' });
+    await expect(panel).toBeInViewport();
+    // it slides in: measure once it is settled
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
+    expect(await outside(page)).toEqual([]);
+    // NFR-2: everything in the panel can be hit with a finger
+    await page.addScriptTag({ path: 'quality/touch-targets.js' });
+    expect(await page.evaluate(() => (window as unknown as { smallTouchTargets(): string[] }).smallTouchTargets())).toEqual([]);
+
+    await panel.getByRole('button', { name: 'Favoriten' }).click();
+    await expect(panel.getByRole('button', { name: 'Favoriten' })).toHaveAttribute('aria-pressed', 'true');
+    await panel.getByRole('button', { name: 'Titel' }).first().click();
+    await panel.getByRole('combobox', { name: 'Art' }).click();
+    await page.getByRole('option').nth(1).click();
+    await panel.getByRole('button', { name: 'Liste' }).click();
+    await panel.getByRole('button', { name: 'Fertig' }).click();
+    await expect(panel).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Anzeigen & Filter (3 aktiv)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Filter Favoriten entfernen' })).toBeVisible();
+    await expect(page.locator('.list')).toBeVisible();
+
+    // Escape closes it as well, and "Zurücksetzen" clears everything
+    await page.getByRole('button', { name: /Anzeigen & Filter/ }).click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await page.getByRole('button', { name: /Anzeigen & Filter/ }).click();
+    await panel.getByRole('button', { name: 'Zurücksetzen' }).click();
+    await expect(page.getByRole('button', { name: 'Anzeigen & Filter', exact: true })).toBeVisible();
   });
 
   test('saving a piece stays reachable', async ({ page }) => {
