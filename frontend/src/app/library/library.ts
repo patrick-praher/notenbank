@@ -362,7 +362,12 @@ export class Library {
     this.selecting.set(true);
   }
 
+  /** Escape: closes the side panel, then the bulk editor, then selecting */
   stopSelecting(): void {
+    if (this.drawerOpen()) {
+      this.drawerOpen.set(false);
+      return;
+    }
     if (this.bulkOpen()) {
       this.bulkOpen.set(false);
       return;

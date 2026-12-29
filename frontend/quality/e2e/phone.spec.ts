@@ -74,9 +74,11 @@ test.describe('phone', () => {
 
     // Escape closes it as well, and "Zurücksetzen" clears everything
     await page.getByRole('button', { name: /Anzeigen & Filter/ }).click();
+    await expect(panel).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
     await page.getByRole('button', { name: /Anzeigen & Filter/ }).click();
+    await expect(panel).toBeVisible();
     await panel.getByRole('button', { name: 'Zurücksetzen' }).click();
     await expect(page.getByRole('button', { name: 'Anzeigen & Filter', exact: true })).toBeVisible();
   });
