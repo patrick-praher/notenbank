@@ -1,5 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { A11yModule } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,12 +59,12 @@ type FieldKey = (typeof FIELD_KEYS)[number];
 @Component({
   selector: 'app-library',
   imports: [
-    RouterLink, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule,
+    RouterLink, NgTemplateOutlet, A11yModule, FormsModule, MatButtonModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatProgressBarModule, MatSelectModule, MatSnackBarModule, MatMenuModule, BulkEdit, AddToSetlist,
   ],
   host: { '(document:keydown.escape)': 'stopSelecting()' },
   templateUrl: './library.html',
-  styleUrl: './library.scss',
+  styleUrls: ['./library.scss', './library-drawer.scss'],
 })
 export class Library {
   readonly editLabel = (title: string) => $localize`${title}:title: bearbeiten`;
@@ -176,6 +178,15 @@ export class Library {
   readonly recent = signal<PieceSummary[]>([]);
   /** the filter fields are folded away behind a button */
   readonly filtersOpen = signal(false);
+  /** phones: view, sorting and filters live in a side panel */
+  readonly drawerOpen = signal(false);
+  /** what the side panel changes from the plain library */
+  readonly drawerCount = computed(() => this.fieldFilterCount() + (this.sort() ? 1 : 0)
+    + (this.activeCollection() || this.currentView() !== 'all' ? 1 : 0));
+  readonly drawerLabel = computed(() => {
+    const n = this.drawerCount();
+    return n ? $localize`Anzeigen & Filter (${n}:count: aktiv)` : $localize`Anzeigen & Filter`;
+  });
   /** the recently played strip can be folded; remembered on this device */
   readonly recentOpen = signal(localStorage.getItem('notenbank.recentOpen') !== 'false');
   readonly showRecent = computed(() => !this.searching() && !this.sort() && !this.selecting() && !this.offlineOnly()
@@ -351,7 +362,12 @@ export class Library {
     this.selecting.set(true);
   }
 
+  /** Escape: closes the side panel, then the bulk editor, then selecting */
   stopSelecting(): void {
+    if (this.drawerOpen()) {
+      this.drawerOpen.set(false);
+      return;
+    }
     if (this.bulkOpen()) {
       this.bulkOpen.set(false);
       return;
