@@ -102,7 +102,7 @@ export class ScoreViewer {
     this.error.set(null);
     try {
       const [piece, view, lib] = await Promise.all([
-        firstValueFrom(this.api.getPiece({ pieceId: id })), this.store.load(id), import('opensheetmusicdisplay'),
+        firstValueFrom(this.api.getPiece({ pieceId: id })), this.store.load(id), loadOsmd(),
       ]);
       const file = piece.files.find((f) => f.mimeType.includes('musicxml'));
       if (!file) throw new Error('no MusicXML');
@@ -291,4 +291,15 @@ export class ScoreViewer {
       // not allowed: the screen may dim
     }
   }
+}
+
+type Osmd = typeof import('opensheetmusicdisplay');
+
+/**
+ * OpenSheetMusicDisplay is CommonJS: the production build puts its exports under `default`,
+ * the development server does not.
+ */
+async function loadOsmd(): Promise<Osmd> {
+  const mod = (await import('opensheetmusicdisplay')) as Osmd & { default?: Osmd };
+  return mod.OpenSheetMusicDisplay ? mod : mod.default!;
 }
