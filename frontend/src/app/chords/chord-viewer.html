@@ -137,6 +137,9 @@
   <div #scroller class="scroller" (scroll)="onScrolled()" [class.two]="view().columns === 2" [style.font-size.rem]="view().fontSize" (click)="onSongTap($event)">
     <app-song-view [song]="p.song" [beats]="beats()" />
   </div>
+  @if (midiReady() && p) {
+    <app-held-chord [songChords]="p.pianoChords" [flats]="flats()" />
+  }
   <div class="turn">
     <button mat-icon-button (click)="scroll(-1)" i18n-aria-label aria-label="Zurück"><mat-icon>keyboard_arrow_up</mat-icon></button>
     <button mat-icon-button (click)="scroll(1)" i18n-aria-label aria-label="Weiter">
