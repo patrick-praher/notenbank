@@ -32,7 +32,7 @@
     "@angular/router": "^22.3.0",
     "@angular/service-worker": "^22.3.4",
     "@fontsource-variable/material-symbols-outlined": "5.3.13",
-    "@fontsource/roboto": "5.3.1",
+    "@fontsource/roboto": "6.0.0",
     "@tombatossals/chords-db": "^0.5.1",
     "opensheetmusicdisplay": "3.0.0",
     "pdfjs-dist": "^6.5.438",
