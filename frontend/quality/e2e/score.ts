@@ -18,9 +18,17 @@ const PIANO = `<?xml version="1.0" encoding="UTF-8"?>
 <time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>
 ${['C', 'D', 'E', 'F'].map(note).join('').replaceAll('</type></note>', '</type><staff>1</staff></note>')}<backup><duration>4</duration></backup>${['A', 'G'].map(bass).join('')}</measure></part></score-partwise>`;
 
+/** three bars: C D E F | G A B C | E F G A (octave 4, the last two of bar 2 and bar 3 in 5 where needed) */
+const bar = (n: number, notes: [string, number][], first = false) => `<measure number="${n}">${first ? MELODY_ATTRIBUTES : ''}${notes.map(([s, o]) =>
+  `<note><pitch><step>${s}</step><octave>${o}</octave></pitch><duration>1</duration><type>quarter</type></note>`).join('')}</measure>`;
+const MELODY_ATTRIBUTES = '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>';
+const BARS = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1"><part-list><score-part id="P1"><part-name>Klavier</part-name></score-part></part-list>
+<part id="P1">${bar(1, [['C', 4], ['D', 4], ['E', 4], ['F', 4]], true)}${bar(2, [['G', 4], ['A', 4], ['B', 4], ['C', 5]])}${bar(3, [['E', 5], ['F', 5], ['G', 5], ['A', 5]])}</part></score-partwise>`;
+
 /** A MusicXML piece "Tonleiter" (the recorded fixtures have none). Register before goto. */
-export async function mockScore(page: Page, kind: 'melody' | 'piano' = 'melody'): Promise<void> {
-  const MUSICXML = kind === 'piano' ? PIANO : MELODY;
+export async function mockScore(page: Page, kind: 'melody' | 'piano' | 'bars' = 'melody'): Promise<void> {
+  const MUSICXML = kind === 'piano' ? PIANO : kind === 'bars' ? BARS : MELODY;
   await page.context().route(`**/api/v1/pieces/${SCORE}`, (r) => r.fulfill({ json: {
     id: SCORE, title: 'Tonleiter', type: 'SHEET', favourite: false, artists: [], composers: [], genres: [], tags: [], instruments: [],
     files: [{ id: SCORE_FILE, filename: 'tonleiter.musicxml', mimeType: 'application/vnd.recordare.musicxml+xml', size: MUSICXML.length, sha256: 'x' }],

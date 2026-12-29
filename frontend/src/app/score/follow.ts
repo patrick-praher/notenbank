@@ -68,6 +68,14 @@ export class ScoreFollower {
     return [...this.pos.remaining];
   }
 
+  /** Starts again at a step (a tapped bar): its first note for this hand. */
+  startAt(step: number): number {
+    this.pos = this.at(this.nextPlayable(Math.max(0, step)));
+    this.previous = -1;
+    this.buffer = [];
+    return this.pos.current;
+  }
+
   play(note: number): FollowResult {
     const before = this.pos.current;
     if (this.finished) return this.result(before, false);
@@ -200,4 +208,17 @@ export function stepsFor(events: readonly { notes: readonly StaffNote[]; graces?
     notes: [...new Set(e.notes.filter(keep).map((n) => n.midi))],
     optional: (e.graces ?? []).filter(keep).map((n) => n.midi),
   }));
+}
+
+/**
+ * The step a tapped bar starts at: its first step, in the pass (with repeats) nearest to where
+ * the player is now. -1 when the bar has no steps.
+ */
+export function stepOfBar(measures: readonly number[], bar: number, now: number): number {
+  let best = -1;
+  for (let i = 0; i < measures.length; i++) {
+    if (measures[i] !== bar || (i > 0 && measures[i - 1] === bar)) continue; // first step of each pass
+    if (best < 0 || Math.abs(i - now) < Math.abs(best - now)) best = i;
+  }
+  return best;
 }

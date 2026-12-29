@@ -15,6 +15,8 @@ export interface ScoreNote {
 export interface ScoreEvent {
   time: number;
   notes: ScoreNote[];
+  /** index of the bar (OSMD source measure) the step is in */
+  measure?: number;
   /** grace notes before the step (not played back; the score follower allows them) */
   graces?: ScoreNote[];
 }

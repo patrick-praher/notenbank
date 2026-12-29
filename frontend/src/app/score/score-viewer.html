@@ -44,7 +44,9 @@
         <mat-icon>{{ following() && hand() === h.hand ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> {{ h.label }}
       </button>
     }
+    <div class="menu-hint" i18n>Beim Mitspielen: tipp auf einen Takt, um dort zu beginnen.</div>
     @if (following()) {
+      <button mat-menu-item (click)="askBar()"><mat-icon>start</mat-icon> <ng-container i18n>Ab Takt …</ng-container></button>
       <button mat-menu-item (click)="stop()"><mat-icon>stop</mat-icon> <ng-container i18n>Mitspielen beenden</ng-container></button>
     }
   </mat-menu>
@@ -54,5 +56,19 @@
 @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 <div class="scroller" [class.wrong]="wrongNote()">
-  <div #score class="score"></div>
+  <div #score class="score" [class.tappable]="following()"></div>
 </div>
+
+<ng-template #barDialog>
+  <h2 mat-dialog-title i18n>Ab welchem Takt?</h2>
+  <form mat-dialog-content id="bar-form" (submit)="$event.preventDefault(); startAtPrinted(+bar.value)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label i18n>Takt</mat-label>
+      <input #bar matInput type="number" inputmode="numeric" min="0" [max]="lastBar()" required cdkFocusInitial />
+    </mat-form-field>
+  </form>
+  <div mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close i18n>Abbrechen</button>
+    <button mat-flat-button type="submit" form="bar-form" i18n>Beginnen</button>
+  </div>
+</ng-template>

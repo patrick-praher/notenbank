@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PAGES } from './data';
+import { Locator, Page } from '@playwright/test';
 import { fakePiano, send } from './midi';
 import { mockScore, SCORE } from './score';
 
@@ -97,6 +98,56 @@ test.describe('MIDI piano', () => {
     expect(await page.evaluate(() => localStorage.getItem('notenbank.followHand'))).toBe('left');
   });
 
+  test('a tap on a bar starts following there', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await mockScore(page, 'bars');
+    await page.goto(`/pieces/${SCORE}/score`);
+    await expect(page.locator('.score svg').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    await expect(page.getByText('tipp auf einen Takt')).toBeVisible();
+    await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
+    await expect(page.locator('.cdk-overlay-backdrop')).toHaveCount(0);
+
+    const bar3 = page.locator('.score g#osmd-m2-0');
+    await tapMiddle(page, bar3);
+    await expect(page.getByText('Weiter ab Takt 3')).toBeVisible();
+    const cursor = page.locator('.score img[id^="cursorImg"]').first();
+    const box = (await bar3.boundingBox())!;
+    expect((await cursor.boundingBox())!.x).toBeGreaterThan(box.x);
+
+    await send(page, [0x90, 76, 80]); // E5, the first note of bar 3: counts at once
+    await expect(page.locator('.scroller.wrong')).toHaveCount(0);
+    for (const n of [77, 79, 81]) await send(page, [0x90, n, 80]);
+    await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
+  });
+
+  test('the bar can also be typed in (keyboard)', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await mockScore(page, 'bars');
+    await page.goto(`/pieces/${SCORE}/score`);
+    await expect(page.locator('.score svg').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    await page.getByRole('menuitem', { name: 'Ab Takt …' }).click();
+    await page.getByRole('dialog').getByLabel('Takt').fill('2');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Weiter ab Takt 2')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    for (const n of [67, 69, 71, 72, 76, 77, 79, 81]) await send(page, [0x90, n, 80]); // bars 2 and 3
+    await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
+  });
+
+  test('a tap does nothing while not following', async ({ page }) => {
+    await mockScore(page, 'bars');
+    await page.goto(`/pieces/${SCORE}/score`);
+    await expect(page.locator('.score svg').first()).toBeVisible();
+    await tapMiddle(page, page.locator('.score g#osmd-m2-0'));
+    await expect(page.getByText('Weiter ab Takt')).toHaveCount(0);
+  });
+
   test('a chord sheet shows the chord held on the piano and whether the song has it', async ({ page }) => {
     await fakePiano(page);
     await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
@@ -117,3 +168,9 @@ test.describe('MIDI piano', () => {
     await expect(card.locator('.card')).toHaveCount(0, { timeout: 5000 }); // gone a moment after letting go
   });
 });
+
+/** a tap where a bar is drawn (an SVG group has no box of its own to click) */
+async function tapMiddle(page: Page, target: Locator): Promise<void> {
+  const b = (await target.boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
