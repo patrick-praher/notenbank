@@ -14,7 +14,7 @@ import { SetlistPlay } from '../setlists/setlist-play';
 import { loadBytes } from '../shared/offline';
 import { fileUrl } from '../shared/urls';
 import { DEFAULT_PIECE_VIEW, PieceView, PieceViewStore, samePieceView } from '../shared/view-settings';
-import { playNote, schedule, ScoreEvent, soundingNotes, wholeNoteSeconds } from './score-player';
+import { MIDI_OFFSET, playNote, schedule, ScoreEvent, soundingNotes, wholeNoteSeconds } from './score-player';
 
 const ZOOMS = [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const SPEEDS = [0.5, 0.75, 1, 1.25];
@@ -27,11 +27,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MidiInput } from '../shared/midi';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ScoreFollower } from './follow';
+import { Hand, ScoreFollower, stepsFor } from './follow';
+import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-score-viewer',
-  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, SetlistBar, AddToSetlist],
+  imports: [RouterLink, MatMenuModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, SetlistBar, AddToSetlist],
   templateUrl: './score-viewer.html',
   styleUrl: './score-viewer.scss',
   host: { '(document:keydown)': 'onKey($event)', '(window:resize)': 'onResize()' },
@@ -71,7 +72,14 @@ export class ScoreViewer {
   readonly following = signal(false);
   /** a moment of red around the score after a wrong note */
   readonly wrongNote = signal(false);
-  readonly followLabel = computed(() => (this.following() ? $localize`Mitspielen beenden` : $localize`Mitspielen mit dem MIDI-Klavier`));
+  readonly followLabel = $localize`Mitspielen mit dem MIDI-Klavier`;
+  /** the hand to follow, remembered on this device */
+  readonly hand = signal<Hand>(readHand());
+  readonly hands: { hand: Hand; label: string }[] = [
+    { hand: 'both', label: $localize`Beide Hände` },
+    { hand: 'right', label: $localize`Rechte Hand` },
+    { hand: 'left', label: $localize`Linke Hand` },
+  ];
   private follower?: ScoreFollower;
   private cursorAt = 0;
   private wrongTimer?: ReturnType<typeof setTimeout>;
@@ -232,12 +240,10 @@ export class ScoreViewer {
 
   // ---- following the MIDI piano (#100) ------------------------------------------------
 
-  /** Starts or ends following; without a connected piano its settings open. */
-  async toggleFollow(): Promise<void> {
-    if (this.following()) {
-      this.stop();
-      return;
-    }
+  /** Starts following one hand (from the beginning); without a connected piano its settings open. */
+  async follow(hand: Hand): Promise<void> {
+    this.hand.set(hand);
+    try { localStorage.setItem(HAND_KEY, hand); } catch { /* only for this visit */ }
     if (this.midi.state() !== 'ready') {
       const { MidiDialog } = await import('../shared/midi-dialog');
       this.dialog.open(MidiDialog, { autoFocus: false });
@@ -247,7 +253,12 @@ export class ScoreViewer {
     if (!osmd?.Sheet) return;
     this.stop();
     const events = this.events();
-    this.follower = new ScoreFollower(events.map((e) => e.notes.map((n) => n.midi)));
+    const steps = stepsFor(events, hand);
+    if (!steps.some((s) => s.notes.length)) {
+      this.snack.open($localize`In diesen Noten gibt es nichts für diese Hand.`, undefined, { duration: 4000 });
+      return;
+    }
+    this.follower = new ScoreFollower(steps);
     osmd.cursor.reset();
     osmd.cursor.show();
     this.cursorAt = 0;
@@ -272,10 +283,14 @@ export class ScoreViewer {
     if (r.moved) this.moveCursor(r.index);
   }
 
-  /** Moves the cursor on to a step (it only goes forward); OSMD scrolls it into view. */
+  /** Moves the cursor to a step (back when a passage is played again); OSMD scrolls it into view. */
   private moveCursor(step: number): void {
     const cursor = this.osmd?.cursor;
     if (!cursor) return;
+    if (step < this.cursorAt) {
+      cursor.reset();
+      this.cursorAt = 0;
+    }
     while (this.cursorAt < step && !cursor.Iterator.EndReached) {
       cursor.next();
       this.cursorAt++;
@@ -307,8 +322,18 @@ export class ScoreViewer {
     const it = osmd.cursor.Iterator.clone();
     const events: ScoreEvent[] = [];
     while (!it.EndReached) {
-      const notes = it.CurrentVoiceEntries.flatMap((v) => v.Notes);
-      events.push({ time: it.currentTimeStamp.RealValue, notes: soundingNotes(notes) });
+      const notes: ScoreEvent['notes'] = [];
+      const graces: ScoreEvent['notes'] = [];
+      for (const v of it.CurrentVoiceEntries) {
+        const staff = v.ParentSourceStaffEntry?.ParentStaff;
+        const index = Math.max(0, staff?.ParentInstrument?.Staves.indexOf(staff) ?? 0);
+        if (v.IsGrace) {
+          for (const n of v.Notes) if (!n.isRest()) graces.push({ midi: n.halfTone + MIDI_OFFSET, length: 0, staff: index });
+        } else {
+          notes.push(...soundingNotes(v.Notes).map((n) => ({ ...n, staff: index })));
+        }
+      }
+      events.push({ time: it.currentTimeStamp.RealValue, notes, graces });
       it.moveToNext();
     }
     return events;
@@ -372,4 +397,15 @@ type Osmd = typeof import('opensheetmusicdisplay');
 async function loadOsmd(): Promise<Osmd> {
   const mod = (await import('opensheetmusicdisplay')) as Osmd & { default?: Osmd };
   return mod.OpenSheetMusicDisplay ? mod : mod.default!;
+}
+
+const HAND_KEY = 'notenbank.followHand';
+
+function readHand(): Hand {
+  try {
+    const h = localStorage.getItem(HAND_KEY);
+    return h === 'right' || h === 'left' ? h : 'both';
+  } catch {
+    return 'both';
+  }
 }

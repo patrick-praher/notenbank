@@ -32,10 +32,22 @@
       <button mat-button class="speed" [class.on]="speed() === s" (click)="setSpeed(s)" [attr.aria-pressed]="speed() === s">{{ s * 100 }} %</button>
     }
   </div>
-  <button mat-icon-button class="follow" [class.on]="following()" (click)="toggleFollow()" [disabled]="loading() || !!error()"
-          [attr.aria-pressed]="following()" [attr.aria-label]="followLabel()" [matTooltip]="followLabel()">
+  <button mat-icon-button class="follow" [class.on]="following()" [matMenuTriggerFor]="followMenu" [disabled]="loading() || !!error()"
+          [attr.aria-label]="followLabel" [matTooltip]="followLabel">
     <mat-icon>piano</mat-icon>
+    @if (following() && hand() !== 'both') { <span class="hand-badge" aria-hidden="true">{{ hand() === 'right' ? 'R' : 'L' }}</span> }
   </button>
+  <mat-menu #followMenu="matMenu">
+    <div class="menu-head" i18n>Mitspielen mit dem MIDI-Klavier</div>
+    @for (h of hands; track h.hand) {
+      <button mat-menu-item role="menuitemradio" [attr.aria-checked]="following() && hand() === h.hand" (click)="follow(h.hand)">
+        <mat-icon>{{ following() && hand() === h.hand ? 'radio_button_checked' : 'radio_button_unchecked' }}</mat-icon> {{ h.label }}
+      </button>
+    }
+    @if (following()) {
+      <button mat-menu-item (click)="stop()"><mat-icon>stop</mat-icon> <ng-container i18n>Mitspielen beenden</ng-container></button>
+    }
+  </mat-menu>
   <app-add-to-setlist [pieceIds]="[id()]" [iconOnly]="true" />
 </header>
 

@@ -55,6 +55,7 @@ test.describe('MIDI piano', () => {
     await expect(page.locator('.score svg').first()).toBeVisible();
 
     await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
     const cursor = page.locator('.score img[id^="cursorImg"]').first();
     await expect(cursor).toBeVisible();
     const x = async () => (await cursor.boundingBox())!.x;
@@ -66,11 +67,34 @@ test.describe('MIDI piano', () => {
     await send(page, [0x90, 60, 80]); // C
     await expect.poll(x).toBeGreaterThan(start);
     const second = await x();
-    await send(page, [0x90, 64, 80]); // E: D was left out, it moves on anyway
-    await expect.poll(x).toBeGreaterThan(second);
-    await send(page, [0x90, 65, 80]); // F, the end
+    await send(page, [0x90, 64, 80]); // E: D left out – one note is not enough to skip
+    await expect(page.locator('.scroller.wrong')).toBeVisible();
+    expect(await x()).toBe(second);
+    await send(page, [0x90, 65, 80]); // F: two notes in a row fit, that is the end
     await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('follows one hand only', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await mockScore(page, 'piano');
+    await page.goto(`/pieces/${SCORE}/score`);
+    await expect(page.locator('.score svg').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    await page.getByRole('menuitemradio', { name: 'Linke Hand' }).click();
+    await expect(page.locator('.hand-badge')).toHaveText('L');
+    const cursor = page.locator('.score img[id^="cursorImg"]').first();
+    const x = async () => (await cursor.boundingBox())!.x;
+    const start = await x();
+    await send(page, [0x90, 60, 80]); // the right hand's C is not followed
+    await expect(page.locator('.scroller.wrong')).toBeVisible();
+    await send(page, [0x90, 45, 80]); // A2
+    await expect.poll(x).toBeGreaterThan(start);
+    await send(page, [0x90, 43, 80]); // G2
+    await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
+    // the hand is remembered on this device
+    await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+    expect(await page.evaluate(() => localStorage.getItem('notenbank.followHand'))).toBe('left');
   });
 
   test('a chord sheet shows the chord held on the piano and whether the song has it', async ({ page }) => {
