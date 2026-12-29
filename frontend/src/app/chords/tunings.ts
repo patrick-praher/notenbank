@@ -1,7 +1,8 @@
 /**
  * Tunings and instruments for chord diagrams (#27). Standard guitar and ukulele come from
  * chords-db; half step down shows standard shapes a half step higher (they sound as written);
- * open and drop tunings get shapes worked out for their strings.
+ * open and drop tunings get shapes worked out for their strings; guitalele uses the guitar shapes
+ * a fourth lower.
  */
 import { Tuning } from '../api';
 import { parseChord, semitone } from './chord';
@@ -40,6 +41,8 @@ export const TUNINGS: TuningInfo[] = [
   tuning(Tuning.OPEN_G, 'Open G', 'D2 G2 D3 G3 B3 D4', 'generated'),
   tuning(Tuning.HALF_STEP_DOWN, $localize`Halbton tiefer gestimmt`, 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4', 'guitar', 1),
   tuning(Tuning.UKULELE, 'Ukulele', 'G4 C4 E4 A4', 'ukulele'),
+  // a guitar with a capo on the 5th fret: the guitar shape a fourth lower sounds as written
+  tuning(Tuning.GUITALELE, 'Guitalele', 'A2 D3 G3 C4 E4 A4', 'guitar', -5),
 ];
 
 export function tuningInfo(id: Tuning | null | undefined): TuningInfo {

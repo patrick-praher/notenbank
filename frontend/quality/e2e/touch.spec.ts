@@ -172,6 +172,10 @@ test.describe('touch targets', () => {
     // no microphone in the test browser: the message or the waiting gauge, never an error
     await expect(page.getByText(/Mikrofon|Spiel einen Ton/)).toBeVisible();
     expect(await smallTargets(page)).toEqual([]);
+    // guitalele: six strings like a guitar with a capo on the 5th fret
+    await page.getByRole('combobox', { name: 'Stimmung' }).click();
+    await page.getByRole('option', { name: /^Guitalele/ }).click();
+    await expect(page.getByRole('list', { name: 'Saiten' }).getByRole('listitem')).toHaveText(['A', 'D', 'G', 'C', 'E', 'A']);
   });
 
   test('metronome panel and indicator', async ({ page }) => {
