@@ -55,6 +55,21 @@ test.describe('find music', () => {
     await expect(page.getByRole('button', { name: 'Suchseiten bearbeiten' })).toBeVisible();
   });
 
+  test('MuseScore can be added with one tap', async ({ page }) => {
+    await page.goto(PAGES['find']);
+    await page.getByRole('button', { name: 'Eigene Suchseite hinzufügen' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'MuseScore hinzufügen' }).click();
+    // the empty row is replaced, the suggestion disappears
+    await expect(dialog.getByLabel('Adresse')).toHaveValue('https://musescore.com/sheetmusic?text={q}');
+    await expect(dialog.getByLabel('Name')).toHaveValue('MuseScore');
+    await expect(dialog.getByRole('button', { name: 'MuseScore hinzufügen' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+    await page.getByLabel('Titel oder Komponist').fill('Chopin Walzer');
+    await expect(page.getByRole('link', { name: 'Auf MuseScore suchen' }))
+      .toHaveAttribute('href', 'https://musescore.com/sheetmusic?text=Chopin%20Walzer');
+  });
+
   test('a search site needs a web address', async ({ page }) => {
     await page.goto(PAGES['find']);
     await page.getByRole('button', { name: 'Eigene Suchseite hinzufügen' }).click();

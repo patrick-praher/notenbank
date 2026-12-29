@@ -5,6 +5,8 @@
 
 export interface ScoreNote {
   midi: number;
+  /** staff within its instrument: 0 = upper (right hand on a piano) */
+  staff?: number;
   /** whole notes */
   length: number;
 }
@@ -13,6 +15,8 @@ export interface ScoreNote {
 export interface ScoreEvent {
   time: number;
   notes: ScoreNote[];
+  /** grace notes before the step (not played back; the score follower allows them) */
+  graces?: ScoreNote[];
 }
 
 /** The parts of an OSMD note the player needs (so tests need no OSMD). */

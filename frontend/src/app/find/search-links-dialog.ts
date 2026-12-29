@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -6,7 +6,7 @@ import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { SearchLink } from '../api/model/searchLink';
-import { EXAMPLE_WORD, isWebAddress, nameFromUrl, withPlaceholder } from './search-links';
+import { EXAMPLE_WORD, PRESET_LINKS, isWebAddress, nameFromUrl, sameLink, withPlaceholder } from './search-links';
 
 const MAX_LINKS = 20;
 
@@ -43,6 +43,16 @@ const MAX_LINKS = 20;
       }
       @if (links().length < max) {
         <button mat-stroked-button type="button" class="add" (click)="add()"><mat-icon>add</mat-icon> <ng-container i18n>Suchseite hinzufügen</ng-container></button>
+        @if (presets().length) {
+          <div class="presets" role="group" i18n-aria-label aria-label="Vorschläge">
+            <span class="presets-label" i18n>Vorschläge:</span>
+            @for (p of presets(); track p.url) {
+              <button mat-stroked-button type="button" (click)="addPreset(p)" [attr.aria-label]="presetLabel(p.name)">
+                <mat-icon>add</mat-icon> {{ p.name }} <small class="hint">{{ p.hint }}</small>
+              </button>
+            }
+          </div>
+        }
       }
     </form>
     <div mat-dialog-actions align="end">
@@ -59,6 +69,9 @@ const MAX_LINKS = 20;
     .url { flex: 1 1 100%; }
     .name { flex: 1; }
     .add { align-self: flex-start; min-height: 48px; }
+    .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; button { min-height: 48px; } }
+    .presets-label { color: var(--mat-sys-on-surface-variant); }
+    .hint { margin-left: 6px; color: var(--mat-sys-on-surface-variant); }
   `,
 })
 export class SearchLinksDialog {
@@ -67,6 +80,8 @@ export class SearchLinksDialog {
     (inject<SearchLink[]>(MAT_DIALOG_DATA) ?? []).map((l) => ({ ...l })));
   protected readonly example = EXAMPLE_WORD;
   protected readonly max = MAX_LINKS;
+  /** the ready-made sites not in the list yet */
+  protected readonly presets = computed(() => PRESET_LINKS.filter((p) => !this.links().some((l) => sameLink(l, p))));
 
   constructor() {
     if (!this.links().length) this.add();
@@ -81,6 +96,16 @@ export class SearchLinksDialog {
     const l = this.links()[i];
     const url = withPlaceholder(l.url);
     this.set(i, { url, name: l.name.trim() || nameFromUrl(url) });
+  }
+
+  /** Adds a ready-made site, in place of a still empty row. */
+  protected addPreset(p: SearchLink): void {
+    const link = { name: p.name, url: p.url };
+    this.links.update((ls) => [...ls.filter((l) => l.url.trim() || l.name.trim()), link]);
+  }
+
+  protected presetLabel(name: string): string {
+    return $localize`${name}:name: hinzufügen`;
   }
 
   protected add(): void {
