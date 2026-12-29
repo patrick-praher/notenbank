@@ -14,6 +14,7 @@ import { AppUpdate } from './shared/app-update';
 import { currentLanguage, Language, LANGUAGES, switchLanguage } from './shared/language';
 import { Palette, readPalette, readTheme, savePalette, saveTheme, Theme } from './shared/theme';
 import { Preferences } from './shared/view-settings';
+import { MidiInput } from './shared/midi';
 import { FacetsService } from './api/api/facets.service';
 
 @Component({
@@ -104,6 +105,14 @@ export class App {
     };
     const colours = await firstValueFrom(this.dialog.open(LabelColorsDialog, { data, autoFocus: false }).afterClosed());
     if (colours) this.prefs.update({ labelColors: colours });
+  }
+
+  /** the piano is read on this device (#98); started here so pedals work on every page */
+  readonly midi = inject(MidiInput);
+
+  async openMidi(): Promise<void> {
+    const { MidiDialog } = await import('./shared/midi-dialog');
+    this.dialog.open(MidiDialog, { autoFocus: false });
   }
 
   async openTuner(): Promise<void> {

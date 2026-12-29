@@ -35,6 +35,9 @@ const FONT_SIZES = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9, 2.2];
 const COLUMN_GAP = 48;
 
 /** Shows a chord sheet with transposition, capo, font size and columns; the pedal scrolls by screen. */
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MidiInput } from '../shared/midi';
+
 @Component({
   selector: 'app-chord-viewer',
   imports: [
@@ -61,6 +64,7 @@ export class ChordViewer {
   private readonly store = inject(PieceViewStore);
   readonly prefs = inject(Preferences);
   private readonly viewerSettings = inject(ViewerSettings);
+  private readonly midiTurns = inject(MidiInput).turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
 
   /** Route parameter */
   readonly id = input.required<string>();
@@ -357,6 +361,11 @@ export class ChordViewer {
     if (!action) return;
     event.preventDefault();
     if (event.repeat) return;
+    this.pedal(action);
+  }
+
+  /** A page-turn pedal, a key or the MIDI piano (#99) */
+  pedal(action: 'next' | 'prev'): void {
     // while scrolling by itself, "next" pauses and resumes
     if (this.autoScroll.state() !== 'off' && action === 'next') {
       this.autoScroll.toggle();

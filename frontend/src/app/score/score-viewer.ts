@@ -23,6 +23,9 @@ const SPEEDS = [0.5, 0.75, 1, 1.25];
  * MusicXML scores (#33): engraved in the browser by OpenSheetMusicDisplay, so they reflow to the
  * screen, transpose like chord sheets and can be played back.
  */
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MidiInput } from '../shared/midi';
+
 @Component({
   selector: 'app-score-viewer',
   imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, SetlistBar, AddToSetlist],
@@ -34,6 +37,7 @@ export class ScoreViewer {
   private readonly api = inject(PiecesService);
   private readonly store = inject(PieceViewStore);
   readonly play = inject(SetlistPlay);
+  private readonly midiTurns = inject(MidiInput).turns.pipe(takeUntilDestroyed()).subscribe((a) => this.pedal(a));
 
   readonly id = input.required<string>();
   readonly setlist = input<string>();
@@ -256,6 +260,12 @@ export class ScoreViewer {
       e.preventDefault();
       this.scroll(scroller, -1);
     }
+  }
+
+  /** The MIDI piano's page-turn pedal or key (#99) */
+  pedal(action: 'next' | 'prev'): void {
+    const scroller = this.host().nativeElement.parentElement;
+    if (scroller) this.scroll(scroller, action === 'next' ? 1 : -1);
   }
 
   /** A page turn (pedal): most of a screen, or on to the next piece of the setlist at the end. */
