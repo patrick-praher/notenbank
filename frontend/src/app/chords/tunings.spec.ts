@@ -12,6 +12,9 @@ describe('tunings', () => {
     expect(TUNINGS.map((t) => t.id)).toContain(Tuning.DADGAD);
     expect(tuningInfo(undefined).id).toBe(Tuning.STANDARD);
     expect(tuningInfo(Tuning.UKULELE).strings).toEqual([7, 0, 4, 9]);
+    // guitalele: A2 D3 G3 C4 E4 A4, guitar shapes a fourth lower
+    expect(tuningInfo(Tuning.GUITALELE).midi).toEqual([45, 50, 55, 60, 64, 69]);
+    expect(tuningInfo(Tuning.GUITALELE).shift).toBe(-5);
     expect(tuningInfo(Tuning.HALF_STEP_DOWN).shift).toBe(1);
   });
 

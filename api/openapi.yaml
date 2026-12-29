@@ -1445,9 +1445,10 @@ components:
     Tuning:
       description: |
         Instrument and tuning for chord diagrams. HALF_STEP_DOWN shows standard shapes a half step
-        higher (they sound as written); UKULELE is G C E A.
+        higher (they sound as written); UKULELE is G C E A; GUITALELE is A D G C E A (a guitar with a
+        capo on the 5th fret: guitar shapes a fourth lower sound as written).
       type: string
-      enum: [STANDARD, DROP_D, DADGAD, OPEN_G, HALF_STEP_DOWN, UKULELE]
+      enum: [STANDARD, DROP_D, DADGAD, OPEN_G, HALF_STEP_DOWN, UKULELE, GUITALELE]
 
     ExtractRequest:
       type: object

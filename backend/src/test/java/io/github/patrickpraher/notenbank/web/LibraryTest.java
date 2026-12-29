@@ -59,6 +59,8 @@ class LibraryTest {
                 .post("/api/v1/pieces").then().statusCode(201).extract().path("id");
         given().contentType(ContentType.JSON).body(Map.of("source", "[G]Text " + marker + " [C]mehr [D]Text [G]"))
                 .put("/api/v1/pieces/" + song + "/chordsheet").then().statusCode(200);
+        given().contentType(ContentType.JSON).body(Map.of("tuning", "GUITALELE"))
+                .put("/api/v1/pieces/" + song + "/chordsheet/tuning").then().statusCode(200).body("tuning", org.hamcrest.Matchers.is("GUITALELE"));
         given().contentType(ContentType.JSON).body(Map.of("tuning", "DROP_D"))
                 .put("/api/v1/pieces/" + song + "/chordsheet/tuning").then().statusCode(200);
         // a recording and a video
