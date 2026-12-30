@@ -1,0 +1,348 @@
+[
+ {
+  "file": "folk-song.musicxml",
+  "title": "Kuckuck (Volkslied)",
+  "genre": "folk",
+  "notes": "one voice, lyrics, key G",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "lengths": [
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ]
+ },
+ {
+  "file": "waltz-endings.musicxml",
+  "title": "Walzer mit Wiederholung",
+  "genre": "classical",
+  "notes": "pickup bar, grace notes, volta 1/2, piano two staves",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   1,
+   2,
+   3,
+   4,
+   5,
+   7
+  ],
+  "lengths": [
+   0.25,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ]
+ },
+ {
+  "file": "jig-repeats.musicxml",
+  "title": "Jig in D",
+  "genre": "folk",
+  "notes": "6/8, two repeated halves",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   4,
+   5,
+   6,
+   7
+  ],
+  "lengths": [
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ]
+ },
+ {
+  "file": "minuet-dc-al-fine.musicxml",
+  "title": "Menuett (D.C. al Fine)",
+  "genre": "classical",
+  "notes": "D.C. al Fine",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   0,
+   1,
+   2,
+   3
+  ],
+  "lengths": [
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75,
+   0.75
+  ]
+ },
+ {
+  "file": "march-ds-al-coda.musicxml",
+  "title": "Marsch (D.S. al Coda)",
+  "genre": "march",
+  "notes": "segno, D.S. al Coda, coda",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   2,
+   3,
+   6,
+   7
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "piano-ties-triplets.musicxml",
+  "title": "Etüde",
+  "genre": "piano",
+  "notes": "tie into the next bar, triplets, two voices per staff",
+  "order": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "choir-satb.musicxml",
+  "title": "Choral",
+  "genre": "choir",
+  "notes": "four voices on two staves, whole piece repeated",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   0,
+   1,
+   2,
+   3
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "lead-sheet.musicxml",
+  "title": "Lead Sheet",
+  "genre": "pop",
+  "notes": "chord symbols, lyrics, syncopation",
+  "order": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "string-quartet.musicxml",
+  "title": "Streichquartett",
+  "genre": "chamber",
+  "notes": "four parts, alto clef, 2/4",
+  "order": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "lengths": [
+   0.5,
+   0.5,
+   0.5,
+   0.5
+  ]
+ },
+ {
+  "file": "changing-meter.musicxml",
+  "title": "Taktwechsel",
+  "genre": "modern",
+  "notes": "meter 4/4 3/4 5/8 4/4 3/4, key change, 16ths",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "lengths": [
+   1,
+   0.75,
+   0.625,
+   1,
+   0.75
+  ]
+ },
+ {
+  "file": "rests.musicxml",
+  "title": "Pausen",
+  "genre": "band",
+  "notes": "whole-bar rests (the cursor still has to wait there)",
+  "order": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "drums.musicxml",
+  "title": "Schlagzeug",
+  "genre": "drums",
+  "notes": "percussion clef, unpitched notes, two voices",
+  "order": [
+   0,
+   1,
+   2
+  ],
+  "lengths": [
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "guitar-tab.musicxml",
+  "title": "Gitarre (Tabulatur)",
+  "genre": "guitar",
+  "notes": "TAB staff with string and fret",
+  "order": [
+   0,
+   1,
+   2
+  ],
+  "lengths": [
+   1,
+   1,
+   1
+  ]
+ },
+ {
+  "file": "repeat-three-times.musicxml",
+  "title": "Dreimal",
+  "genre": "pop",
+  "notes": "repeat times=\"3\"",
+  "order": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   2
+  ],
+  "lengths": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ }
+]

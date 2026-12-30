@@ -13,6 +13,7 @@ export interface ScoreNote {
 
 /** One cursor step: when it starts and which notes begin there (none for rests). */
 export interface ScoreEvent {
+  /** start in whole notes, in playback order (repeats unrolled) */
   time: number;
   notes: ScoreNote[];
   /** index of the bar (OSMD source measure) the step is in */

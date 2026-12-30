@@ -411,7 +411,8 @@ export class ScoreViewer {
           notes.push(...soundingNotes(v.Notes).map((n) => ({ ...n, staff: index })));
         }
       }
-      events.push({ time: it.currentTimeStamp.RealValue, notes, graces, measure: it.CurrentMeasureIndex });
+      // in playback order: currentTimeStamp is the place in the printed score and goes back at a repeat
+      events.push({ time: it.CurrentEnrolledTimestamp.RealValue, notes, graces, measure: it.CurrentMeasureIndex });
       it.moveToNext();
     }
     return events;

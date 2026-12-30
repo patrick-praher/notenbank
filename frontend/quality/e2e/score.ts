@@ -42,6 +42,15 @@ export async function mockScore(page: Page, kind: 'melody' | 'piano' | 'bars' | 
   await page.context().route(`**/api/v1/pieces/${SCORE}/files/${SCORE_FILE}`, (r) => r.fulfill({ body: MUSICXML, contentType: 'application/vnd.recordare.musicxml+xml' }));
 }
 
+/** Any MusicXML text as the score of the piece "Tonleiter" (e.g. from quality/scores). Register before goto. */
+export async function mockScoreXml(page: Page, musicXml: string, tempo?: number): Promise<void> {
+  await page.context().route(`**/api/v1/pieces/${SCORE}`, (r) => r.fulfill({ json: {
+    id: SCORE, title: 'Tonleiter', type: 'SHEET', favourite: false, artists: [], composers: [], genres: [], tags: [], instruments: [], tempo,
+    files: [{ id: SCORE_FILE, filename: 'score.musicxml', mimeType: 'application/vnd.recordare.musicxml+xml', size: musicXml.length, sha256: 'x' }],
+  } }));
+  await page.context().route(`**/api/v1/pieces/${SCORE}/files/${SCORE_FILE}`, (r) => r.fulfill({ body: musicXml, contentType: 'application/vnd.recordare.musicxml+xml' }));
+}
+
 /** The score is engraved (OpenSheetMusicDisplay is a large chunk: give a busy CI machine time). */
 export async function scoreShown(page: Page): Promise<void> {
   await expect(page.locator('.score svg').first()).toBeVisible({ timeout: 15000 });

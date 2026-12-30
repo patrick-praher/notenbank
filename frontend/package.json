@@ -17,7 +17,8 @@
     "e2e": "playwright test -c quality/playwright.config.ts",
     "lighthouse": "lhci autorun --config=quality/lighthouserc.cjs",
     "prei18n:extract": "npm run generate:api",
-    "simulate:follow": "node --no-warnings scripts/follow-sim/simulate-follow.mts"
+    "simulate:follow": "node --no-warnings scripts/follow-sim/simulate-follow.mts",
+    "scores:build": "node scripts/score-library/build.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
