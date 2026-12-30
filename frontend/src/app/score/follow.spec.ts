@@ -1,4 +1,4 @@
-import { ScoreFollower, stepsFor } from './follow';
+import { ScoreFollower, stepOfBar, stepsFor } from './follow';
 
 // C D (rest) [C E G] F
 const STEPS = [[60], [62], [], [60, 64, 67], [65]];
@@ -93,5 +93,25 @@ describe('score following', () => {
     expect(stepsFor(events, 'both')[0].notes).toEqual([45, 64]);
     const right = new ScoreFollower(stepsFor(events, 'right'));
     expect(right.play(64).finished).toBe(true); // the left-hand step is skipped
+  });
+
+  it('starts again at a tapped step, at its first note for the hand', () => {
+    const f = new ScoreFollower([[60], [62], [], [64], [65]]);
+    expect(f.startAt(2)).toBe(3); // the rest is passed over
+    expect(f.play(64)).toMatchObject({ index: 4, moved: true, wrong: false });
+    expect(f.startAt(0)).toBe(0);
+    expect(f.play(60).index).toBe(1);
+  });
+});
+
+describe('stepOfBar', () => {
+  // bars of each step, with bar 1–2 repeated: 0 0 1 1 | 1 1 2 2 | 3
+  const bars = [0, 0, 1, 1, 2, 2, 1, 1, 2, 2, 3];
+  it('finds the first step of the bar in the pass nearest to the player', () => {
+    expect(stepOfBar(bars, 0, 0)).toBe(0);
+    expect(stepOfBar(bars, 1, 1)).toBe(2);
+    expect(stepOfBar(bars, 1, 8)).toBe(6); // second pass of the repeat
+    expect(stepOfBar(bars, 3, 0)).toBe(10);
+    expect(stepOfBar(bars, 7, 0)).toBe(-1);
   });
 });

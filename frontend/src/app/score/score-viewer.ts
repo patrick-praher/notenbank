@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, TemplateRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,17 +25,19 @@ const SPEEDS = [0.5, 0.75, 1, 1.25];
  */
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MidiInput } from '../shared/midi';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Hand, ScoreFollower, stepsFor } from './follow';
+import { Hand, ScoreFollower, stepOfBar, stepsFor } from './follow';
 import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-score-viewer',
-  imports: [RouterLink, MatMenuModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, SetlistBar, AddToSetlist],
+  imports: [RouterLink, MatMenuModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, SetlistBar, AddToSetlist],
   templateUrl: './score-viewer.html',
   styleUrl: './score-viewer.scss',
-  host: { '(document:keydown)': 'onKey($event)', '(window:resize)': 'onResize()' },
+  host: { '(document:keydown)': 'onKey($event)', '(window:resize)': 'onResize()', '(click)': 'onScoreTap($event)' },
 })
 export class ScoreViewer {
   private readonly api = inject(PiecesService);
@@ -81,6 +83,9 @@ export class ScoreViewer {
     { hand: 'left', label: $localize`Linke Hand` },
   ];
   private follower?: ScoreFollower;
+  /** the bar of each cursor step, to start at a tapped bar */
+  private stepBars: number[] = [];
+  private lib?: Osmd;
   private cursorAt = 0;
   private wrongTimer?: ReturnType<typeof setTimeout>;
   readonly stopLabel = $localize`Anhalten`;
@@ -134,6 +139,7 @@ export class ScoreViewer {
       this.api.recordPlayed({ pieceId: id }).subscribe({ error: () => undefined });
       const bytes = await loadBytes(fileUrl(piece.id, file.id));
       this.osmd?.clear();
+      this.lib = lib;
       this.osmd = new lib.OpenSheetMusicDisplay(this.host().nativeElement, {
         autoResize: false, backend: 'svg', drawTitle: true, followCursor: true, disableCursor: false,
       });
@@ -259,6 +265,7 @@ export class ScoreViewer {
       return;
     }
     this.follower = new ScoreFollower(steps);
+    this.stepBars = events.map((e) => e.measure ?? -1);
     osmd.cursor.reset();
     osmd.cursor.show();
     this.cursorAt = 0;
@@ -283,6 +290,50 @@ export class ScoreViewer {
     if (r.moved) this.moveCursor(r.index);
   }
 
+  /**
+   * While following: a tap on a bar starts there (its first note for the chosen hand). Keyboard
+   * and screen reader: "Ab Takt …" in the menu.
+   */
+  onScoreTap(e: MouseEvent): void {
+    const osmd = this.osmd;
+    const lib = this.lib;
+    if (!this.following() || !osmd?.GraphicSheet || !lib) return;
+    if (!(e.target instanceof Node) || !this.host().nativeElement.contains(e.target)) return;
+    const sheet = osmd.GraphicSheet;
+    const at = sheet.svgToOsmd(sheet.domToSvg(new lib.PointF2D(e.clientX, e.clientY)));
+    const measure = sheet.GetNearestStaffEntry(at)?.parentMeasure?.parentSourceMeasure;
+    if (measure) this.startAtBar(osmd.Sheet.SourceMeasures.indexOf(measure));
+  }
+
+  readonly lastBar = signal(0);
+  private readonly barDialog = viewChild.required<TemplateRef<unknown>>('barDialog');
+  private barRef?: MatDialogRef<unknown>;
+
+  askBar(): void {
+    const measures = this.osmd?.Sheet?.SourceMeasures ?? [];
+    this.lastBar.set(measures.at(-1)?.getPrintedMeasureNumber() ?? 0);
+    this.barRef = this.dialog.open(this.barDialog(), { width: 'min(320px, 90vw)' });
+  }
+
+  /** The bar with this printed number (from the dialog). */
+  startAtPrinted(printed: number): void {
+    const measures = this.osmd?.Sheet?.SourceMeasures ?? [];
+    const index = measures.findIndex((m) => m.getPrintedMeasureNumber() === printed);
+    if (index < 0) return;
+    this.barRef?.close();
+    this.startAtBar(index);
+  }
+
+  /** Puts the cursor at a bar (source measure index) and follows from there. */
+  private startAtBar(index: number): void {
+    const follower = this.follower;
+    const measure = this.osmd?.Sheet?.SourceMeasures[index];
+    const step = follower && measure ? stepOfBar(this.stepBars, index, follower.index) : -1;
+    if (step < 0) return;
+    this.moveCursor(follower!.startAt(step));
+    this.snack.open($localize`Weiter ab Takt ${measure!.getPrintedMeasureNumber()}:bar:`, undefined, { duration: 1500 });
+  }
+
   /** Moves the cursor to a step (back when a passage is played again); OSMD scrolls it into view. */
   private moveCursor(step: number): void {
     const cursor = this.osmd?.cursor;
@@ -295,6 +346,33 @@ export class ScoreViewer {
       cursor.next();
       this.cursorAt++;
     }
+    this.coverGraces();
+  }
+
+  /**
+   * Grace notes are played with the note after them (same step, optional): OSMD's cursor only
+   * covers the main note, so it is widened to the left over the small notes. Only the box changes.
+   */
+  private coverGraces(): void {
+    const osmd = this.osmd;
+    const element = osmd?.cursor.cursorElement;
+    if (!osmd || !element || osmd.cursor.Hidden || osmd.cursor.Iterator.EndReached) return;
+    let left = Infinity;
+    for (const v of osmd.cursor.Iterator.CurrentVoiceEntries) {
+      if (!v.IsGrace || v.GraceAfterMainNote) continue;
+      for (const n of v.Notes) {
+        const box = (osmd.EngravingRules.GNote(n) as { getSVGGElement?: () => SVGGElement } | undefined)?.getSVGGElement?.()?.getBoundingClientRect();
+        if (box && box.width) left = Math.min(left, box.left);
+      }
+    }
+    const cursorBox = element.getBoundingClientRect();
+    const extra = cursorBox.left - left + 2;
+    if (!Number.isFinite(extra) || extra <= 0 || !cursorBox.width) return;
+    // the element's pixels may be scaled by the page (zoom): convert from screen pixels
+    // (OSMD sets left and the width attribute again on every move)
+    const scale = element.width / cursorBox.width || 1;
+    element.style.left = `${parseFloat(element.style.left) - extra * scale}px`;
+    element.width = Math.round(element.width + extra * scale);
   }
 
   stop(out: GainNode | undefined = this.currentOut): void {
@@ -333,7 +411,7 @@ export class ScoreViewer {
           notes.push(...soundingNotes(v.Notes).map((n) => ({ ...n, staff: index })));
         }
       }
-      events.push({ time: it.currentTimeStamp.RealValue, notes, graces });
+      events.push({ time: it.currentTimeStamp.RealValue, notes, graces, measure: it.CurrentMeasureIndex });
       it.moveToNext();
     }
     return events;
