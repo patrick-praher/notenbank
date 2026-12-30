@@ -140,6 +140,32 @@ test.describe('MIDI piano', () => {
     await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
   });
 
+  test('the cursor covers grace notes with their main note; they may be left out', async ({ page }) => {
+    await fakePiano(page);
+    await page.addInitScript(() => localStorage.setItem('notenbank.midi', JSON.stringify({ enabled: true, input: null, turn: { next: null, prev: null } })));
+    await mockScore(page, 'grace');
+    await page.goto(`/pieces/${SCORE}/score`);
+    await scoreShown(page);
+    const cursor = page.locator('.score img[id^="cursorImg"]').first();
+    for (const graces of [[], [76, 77]]) {
+      await page.getByRole('button', { name: 'Mitspielen mit dem MIDI-Klavier' }).click();
+      await page.getByRole('menuitemradio', { name: 'Beide Hände' }).click();
+      await expect(page.locator('.cdk-overlay-backdrop')).toHaveCount(0);
+      const plain = (await cursor.boundingBox())!;
+      await send(page, [0x90, 72, 80]); // C
+      await send(page, [0x90, 74, 80]); // D: the cursor goes on to E and its grace notes
+      await expect(page.locator('.scroller.wrong')).toHaveCount(0);
+      await expect.poll(async () => (await cursor.boundingBox())!.width).toBeGreaterThan(plain.width * 1.3);
+      const wide = (await cursor.boundingBox())!;
+      const firstGrace = (await page.locator('.score g.vf-modifiers g.vf-stavenote').first().boundingBox())!;
+      expect(wide.x).toBeLessThanOrEqual(firstGrace.x);
+      for (const n of [...graces, 76, 72]) await send(page, [0x90, n, 80]);
+      await expect(page.locator('.scroller.wrong')).toHaveCount(0);
+      await expect(page.getByText('Bis zum Ende gespielt')).toBeVisible();
+      await expect(page.getByText('Bis zum Ende gespielt')).toHaveCount(0, { timeout: 6000 });
+    }
+  });
+
   test('a tap does nothing while not following', async ({ page }) => {
     await mockScore(page, 'bars');
     await page.goto(`/pieces/${SCORE}/score`);

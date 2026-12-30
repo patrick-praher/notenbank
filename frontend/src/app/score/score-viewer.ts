@@ -346,6 +346,33 @@ export class ScoreViewer {
       cursor.next();
       this.cursorAt++;
     }
+    this.coverGraces();
+  }
+
+  /**
+   * Grace notes are played with the note after them (same step, optional): OSMD's cursor only
+   * covers the main note, so it is widened to the left over the small notes. Only the box changes.
+   */
+  private coverGraces(): void {
+    const osmd = this.osmd;
+    const element = osmd?.cursor.cursorElement;
+    if (!osmd || !element || osmd.cursor.Hidden || osmd.cursor.Iterator.EndReached) return;
+    let left = Infinity;
+    for (const v of osmd.cursor.Iterator.CurrentVoiceEntries) {
+      if (!v.IsGrace || v.GraceAfterMainNote) continue;
+      for (const n of v.Notes) {
+        const box = (osmd.EngravingRules.GNote(n) as { getSVGGElement?: () => SVGGElement } | undefined)?.getSVGGElement?.()?.getBoundingClientRect();
+        if (box && box.width) left = Math.min(left, box.left);
+      }
+    }
+    const cursorBox = element.getBoundingClientRect();
+    const extra = cursorBox.left - left + 2;
+    if (!Number.isFinite(extra) || extra <= 0 || !cursorBox.width) return;
+    // the element's pixels may be scaled by the page (zoom): convert from screen pixels
+    // (OSMD sets left and the width attribute again on every move)
+    const scale = element.width / cursorBox.width || 1;
+    element.style.left = `${parseFloat(element.style.left) - extra * scale}px`;
+    element.width = Math.round(element.width + extra * scale);
   }
 
   stop(out: GainNode | undefined = this.currentOut): void {
