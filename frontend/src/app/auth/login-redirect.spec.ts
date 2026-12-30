@@ -13,4 +13,16 @@ describe('login redirect', () => {
     expect(assign).toHaveBeenCalledTimes(1);
     expect(assign).toHaveBeenCalledWith('/api/v1/auth/login?returnTo=%2Fpieces%2F7');
   });
+
+  it('lets a form keep its draft first (module state: a fresh import)', async () => {
+    vi.resetModules();
+    const fresh = await import('./login-redirect');
+    const order: string[] = [];
+    const remove = fresh.onBeforeLogin(() => order.push('draft'));
+    fresh.onBeforeLogin(() => { throw new Error('broken'); });
+    const location = { pathname: '/chords/new', search: '', assign: () => order.push('login') } as unknown as Location;
+    fresh.redirectToLogin(location);
+    expect(order).toEqual(['draft', 'login']);
+    remove();
+  });
 });

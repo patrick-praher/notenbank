@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,12 +10,24 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { firstValueFrom } from 'rxjs';
-import { ChordSheetsService, Instrument, Piece, PieceType, PiecesService, Problem } from '../api';
+import { AuthService, ChordSheetsService, Instrument, Piece, PieceType, PiecesService, Problem } from '../api';
+import { onBeforeLogin } from '../auth/login-redirect';
 import { parseChordPro } from './chordpro';
 import { convertToChordPro } from './convert';
 import { SongView } from './song-view';
 
 export const CHORD_FILE_TYPES = '.txt,.cho,.chordpro,.chopro,.crd,.pro,text/plain';
+
+/** What was typed, kept in the tab while the login reloads the page (an expired session on saving). */
+const DRAFT_KEY = 'notenbank.chordDraft';
+interface Draft {
+  path: string;
+  text: string;
+  title: string;
+  artist: string;
+  /** the piece was already created before the session ran out: save into it, not a second one */
+  created?: string;
+}
 
 /**
  * Paste or upload a song – "chords over lyrics" text is converted to ChordPro – with a live
@@ -35,6 +47,7 @@ export class ChordEditor {
   private readonly sheetsApi = inject(ChordSheetsService);
   private readonly router = inject(Router);
   private readonly snack = inject(MatSnackBar);
+  private readonly auth = inject(AuthService);
 
   /** Route parameter; absent for a new song */
   readonly id = input<string>();
@@ -56,17 +69,51 @@ export class ChordEditor {
   /** title and artist from the song text, as long as the user has not typed their own */
   private titleTouched = false;
   private artistTouched = false;
+  /** a new piece that was created, but whose text could not be saved yet */
+  private created?: string;
 
   constructor() {
+    // a session that ran out: log in again now, before anything is typed (the login reloads the page)
+    this.auth.getCurrentUser().subscribe({ error: () => undefined });
+    const draft = this.takeDraft();
     effect(() => {
       const id = this.id();
-      if (id) this.load(id);
+      if (id && !draft) this.load(id);
+      else if (id) this.piecesApi.getPiece({ pieceId: id }).subscribe((p) => this.piece.set(p));
     });
+    inject(DestroyRef).onDestroy(onBeforeLogin(() => this.keepDraft()));
     effect(() => {
       const meta = this.conversion().meta;
       if (!this.titleTouched && meta['title']) this.title.set(meta['title']);
       if (!this.artistTouched && meta['artist']) this.artist.set(meta['artist']);
     });
+  }
+
+  private keepDraft(): void {
+    if (!this.text().trim()) return;
+    const draft: Draft = { path: location.pathname, text: this.text(), title: this.title(), artist: this.artist(), created: this.created };
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }
+
+  /** The text typed before the login reloaded the page, if it was on this page. */
+  private takeDraft(): Draft | undefined {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return undefined;
+    sessionStorage.removeItem(DRAFT_KEY);
+    let draft: Draft;
+    try {
+      draft = JSON.parse(raw) as Draft;
+    } catch {
+      return undefined;
+    }
+    if (draft.path !== location.pathname) return undefined;
+    this.text.set(draft.text);
+    this.title.set(draft.title);
+    this.artist.set(draft.artist);
+    this.titleTouched = this.artistTouched = true;
+    this.created = draft.created;
+    this.snack.open($localize`Die Anmeldung war abgelaufen – dein Text ist noch da. Bitte nochmal speichern.`, 'OK', { duration: 8000 });
+    return draft;
   }
 
   private load(id: string): void {
@@ -110,7 +157,7 @@ export class ChordEditor {
     this.saving.set(true);
     const { chordPro, meta } = this.conversion();
     try {
-      let pieceId: string | undefined = this.id();
+      let pieceId: string | undefined = this.id() ?? this.created;
       if (!pieceId) {
         const created = await firstValueFrom(this.piecesApi.createPiece({
           pieceInput: {
@@ -124,6 +171,7 @@ export class ChordEditor {
           },
         }));
         pieceId = created.id;
+        this.created = created.id;
       }
       const id: string = pieceId;
       await firstValueFrom(this.sheetsApi.saveChordSheet({ pieceId: id, chordSheetInput: { source: chordPro } }));
